@@ -1,12 +1,38 @@
 <script setup>
+import { useMutation, useQueryClient } from '@tanstack/vue-query'
+import Button from '@/ui/Button.vue'
+import { api, endsSession, errorMessage } from '@/lib/api'
+import { fill } from '@/lib/fill'
 import { formatDate } from '@/lib/intl'
+import { toast } from '@/lib/toast'
 import { useAuthStore } from '@/stores/useAuthStore'
+import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
+import { useCan } from '@/features/workspaces/useCan'
 import { useInvitations } from './queries'
 import { membersCopy } from './copy'
 
 const copy = membersCopy.invitations
 const auth = useAuthStore()
+const workspace = useWorkspaceStore()
+const queryClient = useQueryClient()
+const { can } = useCan()
 const { data: invitations, isPending, isError, refetch } = useInvitations()
+
+const invitationsKey = () => ['workspace', workspace.slug, 'invitations']
+
+const {
+	mutate: resend,
+	isPending: resending,
+	variables: resendingOne,
+} = useMutation({
+	mutationFn: (invitation) => api.post(`/api/invitations/${invitation.id}/resend`),
+	onSuccess: (_, invitation) => toast(fill(copy.resent, { email: invitation.email })),
+	onError: (error) => {
+		if (!endsSession(error)) toast(errorMessage(error, copy.resendFailed), 'error')
+	},
+	// A resend gives an expired invitation a new expiry date.
+	onSettled: () => queryClient.invalidateQueries({ queryKey: invitationsKey() }),
+})
 
 const when = (invitation) =>
 	(invitation.status === 'expired' ? copy.expiredOn : copy.expires).replace(
@@ -52,6 +78,17 @@ const when = (invitation) =>
 				</span>
 
 				<span class="w-[150px] shrink-0 text-[14px] text-muted">{{ when(invitation) }}</span>
+
+				<div class="flex w-[120px] shrink-0 justify-end">
+					<Button
+						v-if="can('members.invite')"
+						variant="ghost"
+						:loading="resending && resendingOne?.id === invitation.id"
+						@click="resend(invitation)"
+					>
+						{{ copy.resend }}
+					</Button>
+				</div>
 			</li>
 		</ul>
 	</div>

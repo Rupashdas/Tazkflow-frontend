@@ -55,5 +55,8 @@ export const membersCopy = {
 		empty: 'No pending invitations. People you invite show up here until they join.',
 		errorTitle: 'We could not load the invitations',
 		retry: 'Try again',
+		resend: 'Resend',
+		resent: 'Invitation sent again to {email}.',
+		resendFailed: 'We could not resend it. Please try again in a minute.',
 	},
 }
