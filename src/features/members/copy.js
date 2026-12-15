@@ -58,5 +58,13 @@ export const membersCopy = {
 		resend: 'Resend',
 		resent: 'Invitation sent again to {email}.',
 		resendFailed: 'We could not resend it. Please try again in a minute.',
+		cancel: 'Cancel…',
+		cancelTitle: 'Cancel the invitation to {email}?',
+		cancelBody: 'The link in their email will stop working. You can invite them again at any time.',
+		cancelConfirm: 'Cancel invitation',
+		keep: 'Keep it',
+		close: 'Close',
+		cancelled: 'Invitation to {email} cancelled.',
+		cancelFailed: 'We could not cancel it. Please try again.',
 	},
 }

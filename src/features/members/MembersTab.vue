@@ -5,7 +5,7 @@ import { MoreHorizontal, RotateCcw, Search, SearchX } from 'lucide-vue-next'
 import { DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger } from 'reka-ui'
 import Avatar from '@/ui/Avatar.vue'
 import Button from '@/ui/Button.vue'
-import Dialog from '@/ui/Dialog.vue'
+import ConfirmDialog from '@/ui/ConfirmDialog.vue'
 import SelectField from '@/ui/SelectField.vue'
 import { api, endsSession, errorMessage } from '@/lib/api'
 import { fill } from '@/lib/fill'
@@ -15,7 +15,7 @@ import { useAuthStore } from '@/stores/useAuthStore'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import { useCan } from '@/features/workspaces/useCan'
 import { useCurrentWorkspace } from '@/features/workspaces/queries'
-import { useRoles } from '@/features/roles/queries'
+import { useGrantableRoles } from '@/features/roles/useGrantableRoles'
 import { useMembers } from './queries'
 import { membersCopy } from './copy'
 
@@ -24,7 +24,7 @@ const auth = useAuthStore()
 const workspace = useWorkspaceStore()
 const queryClient = useQueryClient()
 const { can } = useCan()
-const { data: roles } = useRoles()
+const { roles, grantable, grantableRoles } = useGrantableRoles()
 
 const search = ref('')
 const searched = ref('')
@@ -75,26 +75,11 @@ const members = computed(() => data.value?.pages.flatMap((page) => page.data) ??
 
 const joined = (member) => copy.joined.replace('{date}', formatDate(member.joined_at, auth.user.preferences))
 
-/**
- * The API's rule, checked here so nobody is offered what it will refuse: no
- * one acts on a person whose role allows more than they can do. Without
- * roles.view the roles' capabilities are unknown, so nothing is held back and
- * the API's own message explains a refusal.
- */
-function outranksMe(roleRef) {
-	if (!roleRef || !can('roles.view')) return false
-	// Not loaded yet: hold the controls back rather than show and then hide them.
-	const role = roles.value?.find((item) => item.id === roleRef.id)
-	return !role || !role.capabilities.every(can)
-}
-
-const roleOptions = computed(() =>
-	(roles.value ?? []).filter((role) => role.capabilities.every(can)).map((role) => ({ value: String(role.id), label: role.label })),
-)
+const roleOptions = computed(() => grantableRoles.value.map((role) => ({ value: String(role.id), label: role.label })))
 
 /** Whether the row's actions (access, removal) are offered for this person. */
 const manageable = (member) =>
-	can('members.manage') && !member.is_owner && member.id !== auth.user.id && !outranksMe(member.role)
+	can('members.manage') && !member.is_owner && member.id !== auth.user.id && grantable(member.role)
 
 /** The role becomes a dropdown only when there is a role to pick. */
 const roleEditable = (member) => manageable(member) && roleOptions.value.length > 0
@@ -331,17 +316,16 @@ const { mutate: remove, isPending: removingNow } = useMutation({
 			<Button variant="secondary" :loading="isFetchingNextPage" @click="fetchNextPage()">{{ copy.loadMore }}</Button>
 		</div>
 
-		<Dialog v-model:open="removeOpen" :title="fill(copy.removeTitle, { name: removing?.name ?? '' })" :close-label="copy.close">
-			<p class="mt-2 text-secondary">
-				{{ fill(copy.removeBody, { name: removing?.name ?? '', workspace: currentWorkspace?.name ?? '' }) }}
-			</p>
-			<p v-if="removeError" class="mt-5 rounded-control bg-danger-soft px-4 py-3 text-[14px] text-danger-text" role="alert">
-				{{ removeError }}
-			</p>
-			<div class="mt-7 flex justify-end gap-3">
-				<Button variant="secondary" :disabled="removingNow" @click="removeOpen = false">{{ copy.cancel }}</Button>
-				<Button variant="danger" :loading="removingNow" @click="remove(removing)">{{ copy.removeConfirm }}</Button>
-			</div>
-		</Dialog>
+		<ConfirmDialog
+			v-model:open="removeOpen"
+			:title="fill(copy.removeTitle, { name: removing?.name ?? '' })"
+			:body="fill(copy.removeBody, { name: removing?.name ?? '', workspace: currentWorkspace?.name ?? '' })"
+			:confirm-label="copy.removeConfirm"
+			:cancel-label="copy.cancel"
+			:close-label="copy.close"
+			:loading="removingNow"
+			:error="removeError"
+			@confirm="remove(removing)"
+		/>
 	</div>
 </template>

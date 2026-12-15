@@ -1,6 +1,8 @@
 <script setup>
+import { computed, ref } from 'vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import Button from '@/ui/Button.vue'
+import ConfirmDialog from '@/ui/ConfirmDialog.vue'
 import { api, endsSession, errorMessage } from '@/lib/api'
 import { fill } from '@/lib/fill'
 import { formatDate } from '@/lib/intl'
@@ -8,6 +10,7 @@ import { toast } from '@/lib/toast'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import { useCan } from '@/features/workspaces/useCan'
+import { useGrantableRoles } from '@/features/roles/useGrantableRoles'
 import { useInvitations } from './queries'
 import { membersCopy } from './copy'
 
@@ -16,6 +19,7 @@ const auth = useAuthStore()
 const workspace = useWorkspaceStore()
 const queryClient = useQueryClient()
 const { can } = useCan()
+const { grantable } = useGrantableRoles()
 const { data: invitations, isPending, isError, refetch } = useInvitations()
 
 const invitationsKey = () => ['workspace', workspace.slug, 'invitations']
@@ -31,6 +35,39 @@ const {
 		if (!endsSession(error)) toast(errorMessage(error, copy.resendFailed), 'error')
 	},
 	// A resend gives an expired invitation a new expiry date.
+	onSettled: () => queryClient.invalidateQueries({ queryKey: invitationsKey() }),
+})
+
+const cancelling = ref(null) // the invitation the dialog asks about
+const cancelError = ref('')
+
+const cancelOpen = computed({
+	get: () => cancelling.value !== null,
+	set: (open) => {
+		// Stays open until the answer comes, so the answer lands on this dialog
+		// and not on one opened for another invitation meanwhile.
+		if (!open && !cancellingNow.value) cancelling.value = null
+	},
+})
+
+function askCancel(invitation) {
+	cancelError.value = ''
+	cancelling.value = invitation
+}
+
+/** Whether the dialog still asks about this invitation. */
+const asksAbout = (invitation) => cancelling.value?.id === invitation.id
+
+const { mutate: cancelInvitation, isPending: cancellingNow } = useMutation({
+	mutationFn: (invitation) => api.delete(`/api/invitations/${invitation.id}`),
+	onSuccess: (_, invitation) => {
+		toast(fill(copy.cancelled, { email: invitation.email }))
+		if (asksAbout(invitation)) cancelling.value = null
+	},
+	onError: (error, invitation) => {
+		// Shown in the dialog, which is still open, next to the button they pressed.
+		if (!endsSession(error) && asksAbout(invitation)) cancelError.value = errorMessage(error, copy.cancelFailed)
+	},
 	onSettled: () => queryClient.invalidateQueries({ queryKey: invitationsKey() }),
 })
 
@@ -79,7 +116,7 @@ const when = (invitation) =>
 
 				<span class="w-[150px] shrink-0 text-[14px] text-muted">{{ when(invitation) }}</span>
 
-				<div class="flex w-[120px] shrink-0 justify-end">
+				<div class="flex w-[200px] shrink-0 justify-end gap-1">
 					<Button
 						v-if="can('members.invite')"
 						variant="ghost"
@@ -88,8 +125,23 @@ const when = (invitation) =>
 					>
 						{{ copy.resend }}
 					</Button>
+					<Button v-if="can('members.invite') && grantable(invitation.role)" variant="ghost" @click="askCancel(invitation)">
+						{{ copy.cancel }}
+					</Button>
 				</div>
 			</li>
 		</ul>
+
+		<ConfirmDialog
+			v-model:open="cancelOpen"
+			:title="fill(copy.cancelTitle, { email: cancelling?.email ?? '' })"
+			:body="copy.cancelBody"
+			:confirm-label="copy.cancelConfirm"
+			:cancel-label="copy.keep"
+			:close-label="copy.close"
+			:loading="cancellingNow"
+			:error="cancelError"
+			@confirm="cancelInvitation(cancelling)"
+		/>
 	</div>
 </template>
