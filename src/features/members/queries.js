@@ -1,5 +1,5 @@
 import { computed, unref } from 'vue'
-import { keepPreviousData, useInfiniteQuery } from '@tanstack/vue-query'
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/vue-query'
 import { api } from '@/lib/api'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 
@@ -35,5 +35,20 @@ export function useMembers({ search, role, status }) {
 			return data
 		},
 		getNextPageParam: (last) => (last.meta.current_page < last.meta.last_page ? last.meta.current_page + 1 : undefined),
+	})
+}
+
+/** Invitations not yet accepted, newest first. Expired ones are included: they can be resent. */
+export function useInvitations() {
+	const workspace = useWorkspaceStore()
+	const slug = computed(() => workspace.slug)
+
+	return useQuery({
+		queryKey: ['workspace', slug, 'invitations'],
+		enabled: computed(() => slug.value !== null),
+		queryFn: async () => {
+			const { data } = await api.get('/api/invitations')
+			return data.data
+		},
 	})
 }

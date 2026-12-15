@@ -3,6 +3,8 @@ export const membersCopy = {
 		overline: 'Workspace',
 		title: 'Members',
 		subtitle: 'Everyone in this workspace, and what they can do.',
+		membersTab: 'Members',
+		invitationsTab: 'Pending invitations',
 	},
 	list: {
 		owner: 'Owner',
@@ -43,5 +45,15 @@ export const membersCopy = {
 		close: 'Close',
 		removed: '{name} was removed from the workspace.',
 		removeFailed: 'We could not remove them. Please try again.',
+	},
+	invitations: {
+		invitedBy: 'Invited by {name}',
+		pending: 'Pending',
+		expired: 'Expired',
+		expires: 'Expires {date}',
+		expiredOn: 'Expired {date}',
+		empty: 'No pending invitations. People you invite show up here until they join.',
+		errorTitle: 'We could not load the invitations',
+		retry: 'Try again',
 	},
 }
