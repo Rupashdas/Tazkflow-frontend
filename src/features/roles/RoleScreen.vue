@@ -26,8 +26,6 @@ const members = computed(() =>
 	role.value?.members_count === 1 ? copy.oneMember : fill(copy.members, { count: role.value?.members_count ?? 0 }),
 )
 
-const has = (name) => role.value?.capabilities.includes(name) ?? false
-
 const queryClient = useQueryClient()
 const { can } = useCan()
 const { grantable } = useGrantableRoles()
@@ -65,6 +63,46 @@ async function saveLabel() {
 		labelError.value = fieldErrors(e).label ?? errorMessage(e, copy.saveFailed)
 	} finally {
 		savingLabel.value = false
+	}
+}
+
+const selected = ref([])
+const savingPermissions = ref(false)
+
+// Start from the server's list whenever a (new) role arrives.
+watch(
+	() => role.value?.capabilities,
+	(value) => {
+		if (value) selected.value = [...value]
+	},
+	{ immediate: true },
+)
+
+const has = (name) => selected.value.includes(name)
+
+const capabilitiesEditable = computed(() => editable.value && !role.value.is_admin)
+
+const dirty = computed(() => {
+	const saved = role.value?.capabilities ?? []
+	return saved.length !== selected.value.length || saved.some((name) => !selected.value.includes(name))
+})
+
+function toggle(name, on) {
+	selected.value = on ? [...selected.value, name] : selected.value.filter((item) => item !== name)
+}
+
+async function savePermissions() {
+	savingPermissions.value = true
+	try {
+		const { data } = await api.patch(`/api/roles/${role.value.id}`, { capabilities: selected.value })
+		remember(data.data)
+		// If this is the person's own role, what they may do just changed.
+		queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug], exact: true })
+		toast(copy.permissionsSaved)
+	} catch (e) {
+		if (!endsSession(e)) toast(errorMessage(e, copy.permissionsFailed), 'error')
+	} finally {
+		savingPermissions.value = false
 	}
 }
 </script>
@@ -129,10 +167,26 @@ async function saveLabel() {
 						:key="capability.name"
 						class="mt-3 flex items-start gap-3 text-[15px] text-text"
 					>
-						<input type="checkbox" :checked="has(capability.name)" disabled class="mt-0.5 size-5 accent-accent" />
-						<span>{{ capability.label }}</span>
+						<input
+							type="checkbox"
+							:checked="has(capability.name)"
+							:disabled="!capabilitiesEditable || !can(capability.name)"
+							class="mt-0.5 size-5 accent-accent disabled:opacity-60"
+							@change="toggle(capability.name, $event.target.checked)"
+						/>
+						<span>
+							{{ capability.label }}
+							<span v-if="capabilitiesEditable && !can(capability.name)" class="block text-[14px] text-muted">
+								{{ copy.notYours }}
+							</span>
+						</span>
 					</label>
 				</fieldset>
+
+				<div v-if="capabilitiesEditable && dirty" class="mt-7 flex justify-end gap-3 border-t border-divider pt-6">
+					<Button variant="secondary" @click="selected = [...role.capabilities]">{{ copy.discard }}</Button>
+					<Button :loading="savingPermissions" @click="savePermissions">{{ copy.savePermissions }}</Button>
+				</div>
 			</section>
 		</template>
 	</div>

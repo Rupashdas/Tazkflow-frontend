@@ -27,5 +27,10 @@ export const rolesCopy = {
 		save: 'Save',
 		renamed: 'Role renamed to {label}.',
 		saveFailed: 'We could not save that. Please try again.',
+		notYours: 'You don’t have this permission yourself, so you can’t give it.',
+		savePermissions: 'Save permissions',
+		discard: 'Discard',
+		permissionsSaved: 'Permissions saved.',
+		permissionsFailed: 'We could not save the permissions. Please try again.',
 	},
 }
