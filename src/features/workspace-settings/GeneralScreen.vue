@@ -12,9 +12,11 @@ import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import { useCan } from '@/features/workspaces/useCan'
 import { useCurrentWorkspace } from '@/features/workspaces/queries'
 import { slugChars, trimDashes } from '@/features/workspaces/slug'
+import TransferOwnershipDialog from './TransferOwnershipDialog.vue'
 import { generalCopy } from './copy'
 
 const copy = generalCopy.screen
+const transferCopy = generalCopy.transfer
 const { data: workspace, isPending, isError, refetch } = useCurrentWorkspace()
 const queryClient = useQueryClient()
 const { can, isOwner } = useCan()
@@ -98,6 +100,8 @@ async function saveSlug() {
 		savingSlug.value = false
 	}
 }
+
+const transferOpen = ref(false)
 
 const leaveOpen = ref(false)
 const leaveError = ref('')
@@ -203,9 +207,16 @@ async function leave() {
 				</p>
 			</form>
 
-			<section v-if="!isOwner" class="mt-10">
+			<section class="mt-10">
 				<h2 class="text-[13px] font-semibold uppercase tracking-[0.08em] text-danger-text">{{ copy.dangerTitle }}</h2>
 				<div class="mt-3 divide-y divide-divider rounded-card border border-danger/40 bg-surface shadow-card">
+					<div v-if="isOwner" class="flex items-center justify-between gap-6 p-6 max-md:flex-col max-md:items-start">
+						<div>
+							<p class="text-[15px] font-semibold text-text">{{ transferCopy.rowTitle }}</p>
+							<p class="mt-1 text-[14px] text-muted">{{ transferCopy.rowBody }}</p>
+						</div>
+						<Button variant="secondary" @click="transferOpen = true">{{ transferCopy.open }}</Button>
+					</div>
 					<div v-if="!isOwner" class="flex items-center justify-between gap-6 p-6 max-md:flex-col max-md:items-start">
 						<div>
 							<p class="text-[15px] font-semibold text-text">{{ copy.leaveTitle }}</p>
@@ -227,6 +238,8 @@ async function leave() {
 				:error="leaveError"
 				@confirm="leave"
 			/>
+
+			<TransferOwnershipDialog v-model:open="transferOpen" :workspace="workspace" />
 		</template>
 	</div>
 </template>

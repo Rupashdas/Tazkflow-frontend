@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { MoreHorizontal, RotateCcw, Search, SearchX } from 'lucide-vue-next'
 import { DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger } from 'reka-ui'
@@ -9,6 +9,7 @@ import ConfirmDialog from '@/ui/ConfirmDialog.vue'
 import SelectField from '@/ui/SelectField.vue'
 import { api, endsSession, errorMessage } from '@/lib/api'
 import { fill } from '@/lib/fill'
+import { useDebounced } from '@/lib/useDebounced'
 import { formatDate } from '@/lib/intl'
 import { toast } from '@/lib/toast'
 import { useAuthStore } from '@/stores/useAuthStore'
@@ -27,16 +28,8 @@ const { can } = useCan()
 const { roles, grantable, grantableRoles } = useGrantableRoles()
 
 const search = ref('')
-const searched = ref('')
-let timer = null
-
 // Ask the API once typing pauses, not on every keystroke.
-watch(search, (value) => {
-	clearTimeout(timer)
-	timer = setTimeout(() => {
-		searched.value = value.trim()
-	}, 250)
-})
+const { settled: searched, now: searchNow } = useDebounced(computed(() => search.value.trim()))
 
 // A role id or 'none', and 'active' or 'deactivated'. 'all' leaves the filter out.
 const roleFilter = ref('all')
@@ -45,9 +38,8 @@ const filtered = computed(() => roleFilter.value !== 'all' || statusFilter.value
 
 // A button press needs no pause: empty everything at once so the list is back now.
 function clearFilters() {
-	clearTimeout(timer)
 	search.value = ''
-	searched.value = ''
+	searchNow('')
 	roleFilter.value = 'all'
 	statusFilter.value = 'all'
 }

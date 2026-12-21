@@ -20,6 +20,7 @@ defineProps({
 	options: { type: Array, required: true }, // [{ value, label, hint? }]
 	ariaLabel: { type: String, required: true },
 	disabled: { type: Boolean, default: false },
+	placeholder: { type: String, default: '' }, // shown while nothing is chosen
 })
 
 defineEmits(['update:modelValue'])
@@ -32,7 +33,7 @@ defineEmits(['update:modelValue'])
 			:aria-label="ariaLabel"
 			class="flex h-[50px] items-center gap-2.5 rounded-control border border-border-strong bg-surface px-4 text-[16px] text-text disabled:cursor-not-allowed disabled:opacity-60"
 		>
-			<SelectValue class="flex-1 truncate text-left" />
+			<SelectValue :placeholder="placeholder" class="flex-1 truncate text-left data-placeholder:text-muted" />
 			<SelectIcon>
 				<ChevronDown class="size-4 text-icon-muted" aria-hidden="true" />
 			</SelectIcon>
