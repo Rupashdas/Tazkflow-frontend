@@ -1,9 +1,16 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { useQueryClient } from '@tanstack/vue-query'
 import { ArrowLeft } from 'lucide-vue-next'
+import Button from '@/ui/Button.vue'
+import TextField from '@/ui/TextField.vue'
+import { api, endsSession, errorMessage, fieldErrors } from '@/lib/api'
 import { fill } from '@/lib/fill'
+import { toast } from '@/lib/toast'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
+import { useCan } from '@/features/workspaces/useCan'
+import { useGrantableRoles } from './useGrantableRoles'
 import { useCapabilities, useRole } from './queries'
 import { rolesCopy } from './copy'
 
@@ -20,6 +27,46 @@ const members = computed(() =>
 )
 
 const has = (name) => role.value?.capabilities.includes(name) ?? false
+
+const queryClient = useQueryClient()
+const { can } = useCan()
+const { grantable } = useGrantableRoles()
+
+/** Whether this person may edit this role at all. */
+const editable = computed(() => Boolean(role.value) && can('roles.manage') && grantable(role.value))
+
+const label = ref('')
+const labelError = ref('')
+const savingLabel = ref(false)
+
+watch(
+	() => role.value?.label,
+	(value) => {
+		if (value !== undefined) label.value = value
+	},
+	{ immediate: true },
+)
+
+/** PATCH /roles/{id} answers with the whole role. The route param is a string, so the cache key uses one too. */
+function remember(updated) {
+	queryClient.setQueryData(['workspace', workspace.slug, 'roles', String(updated.id)], updated)
+	queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'roles'], exact: true })
+}
+
+async function saveLabel() {
+	savingLabel.value = true
+	labelError.value = ''
+	try {
+		const { data } = await api.patch(`/api/roles/${role.value.id}`, { label: label.value.trim() })
+		remember(data.data)
+		toast(fill(copy.renamed, { label: data.data.label }))
+	} catch (e) {
+		if (endsSession(e)) return
+		labelError.value = fieldErrors(e).label ?? errorMessage(e, copy.saveFailed)
+	} finally {
+		savingLabel.value = false
+	}
+}
 </script>
 
 <template>
@@ -55,7 +102,22 @@ const has = (name) => role.value?.capabilities.includes(name) ?? false
 				{{ copy.adminNote }}
 			</p>
 
-			<section class="mt-8 rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5">
+			<form
+				v-if="editable"
+				class="mt-8 rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5"
+				@submit.prevent="saveLabel"
+			>
+				<div class="flex items-end gap-3 max-md:flex-col max-md:items-stretch">
+					<div class="flex-1">
+						<TextField v-model="label" :label="copy.name" autocomplete="off" :error="labelError" />
+					</div>
+					<Button type="submit" variant="secondary" :loading="savingLabel" :disabled="label.trim() === role.label">
+						{{ copy.save }}
+					</Button>
+				</div>
+			</form>
+
+			<section :class="editable ? 'mt-6' : 'mt-8'" class="rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5">
 				<h2 class="text-[20px] font-semibold text-text">{{ copy.permissions }}</h2>
 
 				<fieldset v-for="group in modules ?? []" :key="group.module" class="mt-6">

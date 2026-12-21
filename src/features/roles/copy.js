@@ -23,5 +23,9 @@ export const rolesCopy = {
 		notFound: 'This role does not exist, or it was deleted.',
 		errorTitle: 'We could not load this role',
 		retry: 'Try again',
+		name: 'Name',
+		save: 'Save',
+		renamed: 'Role renamed to {label}.',
+		saveFailed: 'We could not save that. Please try again.',
 	},
 }
