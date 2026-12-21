@@ -33,4 +33,17 @@ export const rolesCopy = {
 		permissionsSaved: 'Permissions saved.',
 		permissionsFailed: 'We could not save the permissions. Please try again.',
 	},
+	create: {
+		open: 'New role',
+		title: 'New role',
+		description: 'Give it a name now. You choose its permissions on the next screen.',
+		name: 'Name',
+		nameHint: 'For example: Project lead, Contractor.',
+		nameTaken: 'A role with this name already exists.',
+		cancel: 'Cancel',
+		submit: 'Create role',
+		close: 'Close',
+		created: 'Role {label} created. Choose what it can do.',
+		failed: 'We could not create the role. Please try again.',
+	},
 }

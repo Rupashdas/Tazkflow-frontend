@@ -1,11 +1,19 @@
 <script setup>
+import { ref } from 'vue'
+import { Plus } from 'lucide-vue-next'
+import Button from '@/ui/Button.vue'
 import { fill } from '@/lib/fill'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
+import { useCan } from '@/features/workspaces/useCan'
+import NewRoleDialog from './NewRoleDialog.vue'
 import { useRoles } from './queries'
 import { rolesCopy } from './copy'
 
 const copy = rolesCopy.list
+const createCopy = rolesCopy.create
 const workspace = useWorkspaceStore()
+const { can } = useCan()
+const createOpen = ref(false)
 const { data: roles, isPending, isError, refetch } = useRoles()
 
 const count = (n, one, many) => (n === 1 ? one : fill(many, { count: n }))
@@ -15,9 +23,17 @@ const permissions = (role) =>
 
 <template>
 	<div class="max-w-[720px]">
-		<p class="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">{{ copy.overline }}</p>
-		<h1 class="mt-2.5 text-[28px] font-bold tracking-[-0.02em] text-text">{{ copy.title }}</h1>
-		<p class="mt-2 text-secondary">{{ copy.subtitle }}</p>
+		<div class="flex items-start justify-between gap-4 max-md:flex-col">
+			<div>
+				<p class="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">{{ copy.overline }}</p>
+				<h1 class="mt-2.5 text-[28px] font-bold tracking-[-0.02em] text-text">{{ copy.title }}</h1>
+				<p class="mt-2 text-secondary">{{ copy.subtitle }}</p>
+			</div>
+			<Button v-if="can('roles.manage')" @click="createOpen = true">
+				<Plus class="size-4" aria-hidden="true" />
+				{{ createCopy.open }}
+			</Button>
+		</div>
 
 		<div v-if="isPending" class="mt-8 space-y-2">
 			<div v-for="n in 3" :key="n" class="h-[72px] animate-pulse rounded-card bg-surface-subtle" />
@@ -45,5 +61,7 @@ const permissions = (role) =>
 				</RouterLink>
 			</li>
 		</ul>
+
+		<NewRoleDialog v-model:open="createOpen" />
 	</div>
 </template>
