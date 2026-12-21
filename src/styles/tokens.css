@@ -68,7 +68,7 @@
 
   --text: #111827;
   --text-secondary: #4b5563;
-  --text-muted: #6b7280;
+  --text-muted: #69707e; /* AA (4.6:1) on --page too, not only on white */
   --icon-muted: #c3c9d2;
 
   --success-soft: #ecfdf5;
