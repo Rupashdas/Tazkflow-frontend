@@ -1,16 +1,23 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
+import { UserPlus } from 'lucide-vue-next'
+import Button from '@/ui/Button.vue'
+import { useCan } from '@/features/workspaces/useCan'
 import MembersTab from './MembersTab.vue'
 import InvitationsTab from './InvitationsTab.vue'
+import InviteDialog from './InviteDialog.vue'
 import { useInvitations } from './queries'
 import { membersCopy } from './copy'
 
 const copy = membersCopy.screen
+const inviteCopy = membersCopy.inviteDialog
 const route = useRoute()
 const router = useRouter()
 const { data: invitations } = useInvitations()
+const { can } = useCan()
+const inviteOpen = ref(false)
 
 // The open tab lives in the URL, so a reload or a shared link keeps it.
 const tab = computed({
@@ -24,9 +31,17 @@ const tabClass =
 
 <template>
 	<div>
-		<p class="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">{{ copy.overline }}</p>
-		<h1 class="mt-2.5 text-[28px] font-bold tracking-[-0.02em] text-text">{{ copy.title }}</h1>
-		<p class="mt-2 text-secondary">{{ copy.subtitle }}</p>
+		<div class="flex items-start justify-between gap-4 max-md:flex-col">
+			<div>
+				<p class="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">{{ copy.overline }}</p>
+				<h1 class="mt-2.5 text-[28px] font-bold tracking-[-0.02em] text-text">{{ copy.title }}</h1>
+				<p class="mt-2 text-secondary">{{ copy.subtitle }}</p>
+			</div>
+			<Button v-if="can('members.invite')" @click="inviteOpen = true">
+				<UserPlus class="size-4" aria-hidden="true" />
+				{{ inviteCopy.open }}
+			</Button>
+		</div>
 
 		<TabsRoot v-model="tab" class="mt-8">
 			<TabsList class="mb-6 flex gap-7 border-b border-border">
@@ -42,5 +57,7 @@ const tabClass =
 			<TabsContent value="members"><MembersTab /></TabsContent>
 			<TabsContent value="invitations"><InvitationsTab /></TabsContent>
 		</TabsRoot>
+
+		<InviteDialog v-model:open="inviteOpen" />
 	</div>
 </template>

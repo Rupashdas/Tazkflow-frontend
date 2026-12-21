@@ -1,0 +1,52 @@
+<script setup>
+import { computed, reactive, watch } from 'vue'
+import Button from '@/ui/Button.vue'
+import Dialog from '@/ui/Dialog.vue'
+import { useGrantableRoles } from '@/features/roles/useGrantableRoles'
+import { fill } from '@/lib/fill'
+import { useInviteForm } from './useInviteForm'
+import InviteRows from './InviteRows.vue'
+import { membersCopy } from './copy'
+
+const copy = membersCopy.inviteDialog
+const rowsCopy = membersCopy.inviteRows
+const open = defineModel('open', { type: Boolean, default: false })
+
+// Only roles the API will let this person invite with.
+const { grantableRoles } = useGrantableRoles()
+const form = reactive(useInviteForm(grantableRoles))
+
+const roleOptions = computed(() =>
+	grantableRoles.value.map((role) => ({ value: String(role.id), label: role.label, hint: rowsCopy.roleHints[role.name] })),
+)
+
+const submitLabel = computed(() =>
+	form.filled.length === 1 ? rowsCopy.submitOne : fill(rowsCopy.submit, { count: form.filled.length }),
+)
+
+// Each opening starts with two empty rows.
+watch(open, (isOpen) => {
+	if (isOpen) form.reset()
+})
+
+async function send() {
+	await form.send()
+}
+</script>
+
+<template>
+	<Dialog v-model:open="open" :title="copy.title" :description="copy.description" :close-label="copy.close" width="w-[640px]">
+		<p v-if="form.formError" class="mt-5 rounded-control bg-danger-soft px-4 py-3 text-[14px] text-danger-text" role="alert">
+			{{ form.formError }}
+		</p>
+
+		<div class="mt-6">
+			<InviteRows :form="form" :role-options="roleOptions" />
+		</div>
+
+		<div class="mt-7 flex justify-end gap-3 border-t border-divider pt-6">
+			<Button variant="secondary" @click="open = false">{{ copy.cancel }}</Button>
+			<Button :loading="form.sending" :disabled="form.filled.length === 0" @click="send">{{ submitLabel }}</Button>
+		</div>
+	</Dialog>
+</template>
