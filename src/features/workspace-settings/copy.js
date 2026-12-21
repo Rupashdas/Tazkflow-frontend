@@ -11,5 +11,8 @@ export const generalCopy = {
 		youOwn: 'Owner',
 		errorTitle: 'We could not load this workspace',
 		retry: 'Try again',
+		save: 'Save',
+		nameSaved: 'Workspace renamed to {name}.',
+		saveFailed: 'We could not save that. Please try again.',
 	},
 }
