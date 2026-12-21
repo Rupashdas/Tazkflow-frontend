@@ -1,9 +1,11 @@
 <script setup>
 import { fill } from '@/lib/fill'
+import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import { useRoles } from './queries'
 import { rolesCopy } from './copy'
 
 const copy = rolesCopy.list
+const workspace = useWorkspaceStore()
 const { data: roles, isPending, isError, refetch } = useRoles()
 
 const count = (n, one, many) => (n === 1 ? one : fill(many, { count: n }))
@@ -27,15 +29,20 @@ const permissions = (role) =>
 		</div>
 
 		<ul v-else class="mt-8 divide-y divide-divider rounded-card border border-border bg-surface shadow-card">
-			<li v-for="role in roles" :key="role.id" class="flex min-h-[72px] items-center gap-4 px-5 py-3">
-				<p class="flex min-w-0 flex-1 items-center gap-2 text-[15px] font-semibold text-text">
-					<span class="truncate">{{ role.label }}</span>
-					<span v-if="role.is_admin" class="shrink-0 rounded-chip bg-accent-soft px-2 py-0.5 text-[14px] text-accent-soft-text">
-						{{ copy.admin }}
-					</span>
-				</p>
-				<span class="w-[140px] shrink-0 text-[14px] text-muted">{{ count(role.members_count, copy.oneMember, copy.members) }}</span>
-				<span class="w-[150px] shrink-0 text-[14px] text-muted">{{ permissions(role) }}</span>
+			<li v-for="role in roles" :key="role.id">
+				<RouterLink
+					:to="`/${workspace.slug}/settings/roles/${role.id}`"
+					class="flex min-h-[72px] items-center gap-4 px-5 py-3 hover:bg-row-hover"
+				>
+					<p class="flex min-w-0 flex-1 items-center gap-2 text-[15px] font-semibold text-text">
+						<span class="truncate">{{ role.label }}</span>
+						<span v-if="role.is_admin" class="shrink-0 rounded-chip bg-accent-soft px-2 py-0.5 text-[14px] text-accent-soft-text">
+							{{ copy.admin }}
+						</span>
+					</p>
+					<span class="w-[140px] shrink-0 text-[14px] text-muted">{{ count(role.members_count, copy.oneMember, copy.members) }}</span>
+					<span class="w-[150px] shrink-0 text-[14px] text-muted">{{ permissions(role) }}</span>
+				</RouterLink>
 			</li>
 		</ul>
 	</div>

@@ -122,10 +122,13 @@ export const router = createRouter({
 							meta: { capability: 'members.view' },
 						},
 						{
+							// One parent, so a role's own page still marks "Roles" in the nav as open.
 							path: 'roles',
-							name: 'settings-roles',
-							component: () => import('@/features/roles/RolesScreen.vue'),
 							meta: { capability: 'roles.view' },
+							children: [
+								{ path: '', name: 'settings-roles', component: () => import('@/features/roles/RolesScreen.vue') },
+								{ path: ':role', name: 'settings-role', component: () => import('@/features/roles/RoleScreen.vue') },
+							],
 						},
 					],
 				},

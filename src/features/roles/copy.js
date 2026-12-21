@@ -12,4 +12,16 @@ export const rolesCopy = {
 		errorTitle: 'We could not load the roles',
 		retry: 'Try again',
 	},
+	role: {
+		back: 'All roles',
+		overline: 'Role',
+		members: '{count} members',
+		oneMember: '1 member',
+		adminNote: 'Admin always has every permission, including ones added later. It cannot be changed or deleted.',
+		permissions: 'Permissions',
+		modules: { workspace: 'Workspace', members: 'Members', roles: 'Roles' },
+		notFound: 'This role does not exist, or it was deleted.',
+		errorTitle: 'We could not load this role',
+		retry: 'Try again',
+	},
 }
