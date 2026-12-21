@@ -46,4 +46,17 @@ export const generalCopy = {
 		failed: 'We could not transfer the workspace. Please try again.',
 		noOne: 'There is no other active member to hand it to. Invite someone first.',
 	},
+	remove: {
+		rowTitle: 'Delete this workspace',
+		rowBody: 'Everything in it goes, for everyone. Open invitations stop working.',
+		open: 'Delete…',
+		title: 'Delete {name}?',
+		body: 'Every member loses access straight away and every open invitation stops working. This cannot be undone from the app.',
+		confirmLabel: 'Type {slug} to confirm',
+		submit: 'Delete workspace',
+		cancel: 'Cancel',
+		close: 'Close',
+		done: '{name} was deleted.',
+		failed: 'We could not delete the workspace. Please try again.',
+	},
 }

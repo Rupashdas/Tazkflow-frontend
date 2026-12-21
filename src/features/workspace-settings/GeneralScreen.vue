@@ -8,19 +8,20 @@ import TextField from '@/ui/TextField.vue'
 import { api, endsSession, errorMessage, fieldErrors } from '@/lib/api'
 import { fill } from '@/lib/fill'
 import { toast } from '@/lib/toast'
-import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
+import { forgetWorkspace } from '@/features/workspaces/forget'
 import { useCan } from '@/features/workspaces/useCan'
 import { useCurrentWorkspace } from '@/features/workspaces/queries'
 import { slugChars, trimDashes } from '@/features/workspaces/slug'
+import DeleteWorkspaceDialog from './DeleteWorkspaceDialog.vue'
 import TransferOwnershipDialog from './TransferOwnershipDialog.vue'
 import { generalCopy } from './copy'
 
 const copy = generalCopy.screen
 const transferCopy = generalCopy.transfer
+const removeCopy = generalCopy.remove
 const { data: workspace, isPending, isError, refetch } = useCurrentWorkspace()
 const queryClient = useQueryClient()
 const { can, isOwner } = useCan()
-const store = useWorkspaceStore()
 const route = useRoute()
 const router = useRouter()
 
@@ -102,6 +103,7 @@ async function saveSlug() {
 }
 
 const transferOpen = ref(false)
+const deleteOpen = ref(false)
 
 const leaveOpen = ref(false)
 const leaveError = ref('')
@@ -121,10 +123,7 @@ async function leave() {
 	}
 
 	// Forget it everywhere before moving, so nothing asks for it again.
-	queryClient.removeQueries({ queryKey: ['workspace', old] })
-	queryClient.setQueryData(['workspaces'], (list) => list?.filter((item) => item.slug !== old))
-	queryClient.invalidateQueries({ queryKey: ['workspaces'] })
-	store.clear()
+	forgetWorkspace(old)
 
 	toast(fill(copy.left, { name }))
 	// The landing page opens another workspace, or the wizard when none is left.
@@ -217,6 +216,13 @@ async function leave() {
 						</div>
 						<Button variant="secondary" @click="transferOpen = true">{{ transferCopy.open }}</Button>
 					</div>
+					<div v-if="isOwner" class="flex items-center justify-between gap-6 p-6 max-md:flex-col max-md:items-start">
+						<div>
+							<p class="text-[15px] font-semibold text-text">{{ removeCopy.rowTitle }}</p>
+							<p class="mt-1 text-[14px] text-muted">{{ removeCopy.rowBody }}</p>
+						</div>
+						<Button variant="danger" @click="deleteOpen = true">{{ removeCopy.open }}</Button>
+					</div>
 					<div v-if="!isOwner" class="flex items-center justify-between gap-6 p-6 max-md:flex-col max-md:items-start">
 						<div>
 							<p class="text-[15px] font-semibold text-text">{{ copy.leaveTitle }}</p>
@@ -240,6 +246,7 @@ async function leave() {
 			/>
 
 			<TransferOwnershipDialog v-model:open="transferOpen" :workspace="workspace" />
+			<DeleteWorkspaceDialog v-model:open="deleteOpen" :workspace="workspace" />
 		</template>
 	</div>
 </template>
