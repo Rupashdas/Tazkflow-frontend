@@ -208,7 +208,7 @@ async function leave() {
 
 			<section class="mt-10">
 				<h2 class="text-[13px] font-semibold uppercase tracking-[0.08em] text-danger-text">{{ copy.dangerTitle }}</h2>
-				<div class="mt-3 divide-y divide-divider rounded-card border border-danger/40 bg-surface shadow-card">
+				<div class="mt-3 divide-y divide-divider rounded-card border border-danger-text/40 bg-surface shadow-card">
 					<div v-if="isOwner" class="flex items-center justify-between gap-6 p-6 @max-xl:flex-col @max-xl:items-start">
 						<div>
 							<p class="text-[15px] font-semibold text-text">{{ transferCopy.rowTitle }}</p>
