@@ -8,6 +8,7 @@ import TextField from '@/ui/TextField.vue'
 import { api, ensureCsrfCookie, fieldErrors, errorMessage } from '@/lib/api'
 import { queryClient } from '@/lib/queryClient'
 import { useWorkspaces } from '@/features/workspaces/queries'
+import { slugChars, slugify, trimDashes } from '@/features/workspaces/slug'
 import { onboardingCopy } from './copy'
 
 const copy = onboardingCopy.create
@@ -28,27 +29,6 @@ const slugFromServer = computed(() => !slugTouched.value && slug.value === '' &&
 const errors = ref({})
 const formError = ref('')
 const submitting = ref(false)
-
-/**
- * Lower case, with every run of other characters turned into one dash. The ends
- * are left alone, so a dash typed at the end survives until the next letter.
- */
-function slugChars(value) {
-	return value
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, '-')
-		.slice(0, 60)
-}
-
-/** No leading or trailing dash: the API rejects them. */
-function trimDashes(value) {
-	return value.replace(/^-+|-+$/g, '')
-}
-
-/** The same shape the API accepts. Cut to 60 first, so the cut cannot leave a dash at the end. */
-function slugify(value) {
-	return trimDashes(slugChars(value))
-}
 
 // The URL follows the name until the person edits it themselves.
 watch(name, (value) => {

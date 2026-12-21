@@ -1,5 +1,6 @@
 <script setup>
 import { ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useQueryClient } from '@tanstack/vue-query'
 import Button from '@/ui/Button.vue'
 import TextField from '@/ui/TextField.vue'
@@ -8,12 +9,15 @@ import { fill } from '@/lib/fill'
 import { toast } from '@/lib/toast'
 import { useCan } from '@/features/workspaces/useCan'
 import { useCurrentWorkspace } from '@/features/workspaces/queries'
+import { slugChars, trimDashes } from '@/features/workspaces/slug'
 import { generalCopy } from './copy'
 
 const copy = generalCopy.screen
 const { data: workspace, isPending, isError, refetch } = useCurrentWorkspace()
 const queryClient = useQueryClient()
 const { can } = useCan()
+const route = useRoute()
+const router = useRouter()
 
 const name = ref('')
 const nameError = ref('')
@@ -47,6 +51,48 @@ async function saveName() {
 		nameError.value = fieldErrors(error).name ?? errorMessage(error, copy.saveFailed)
 	} finally {
 		savingName.value = false
+	}
+}
+
+const slug = ref('')
+const slugError = ref('')
+const savingSlug = ref(false)
+
+watch(
+	() => workspace.value?.slug,
+	(value) => {
+		if (value !== undefined) slug.value = value
+	},
+	{ immediate: true },
+)
+
+function onSlugInput(input) {
+	slug.value = slugChars(input.value)
+	// When the cleaned value equals the old one, Vue sees no change and would
+	// leave the raw text in the field.
+	input.value = slug.value
+}
+
+async function saveSlug() {
+	const old = workspace.value.slug
+	slug.value = trimDashes(slug.value)
+	savingSlug.value = true
+	slugError.value = ''
+
+	try {
+		const { data } = await api.patch('/api/workspace', { slug: slug.value })
+		remember(data.data)
+		// Same page, new address. The guard sets and remembers the new slug,
+		// so every request after this one carries it.
+		await router.replace({ name: route.name, params: { ...route.params, workspace: data.data.slug } })
+		// Nothing may keep answering to the old address.
+		queryClient.removeQueries({ queryKey: ['workspace', old] })
+		toast(fill(copy.urlSaved, { slug: data.data.slug }))
+	} catch (error) {
+		if (endsSession(error)) return
+		slugError.value = fieldErrors(error).slug ?? errorMessage(error, copy.saveFailed)
+	} finally {
+		savingSlug.value = false
 	}
 }
 </script>
@@ -92,6 +138,38 @@ async function saveName() {
 						{{ copy.save }}
 					</Button>
 				</div>
+			</form>
+
+			<form
+				v-if="can('workspace.settings.manage')"
+				class="mt-6 rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5"
+				@submit.prevent="saveSlug"
+			>
+				<label for="workspace-slug" class="mb-2 block text-[14px] font-semibold text-text">{{ copy.url }}</label>
+				<div class="flex items-start gap-3 max-md:flex-col max-md:items-stretch">
+					<div
+						class="flex h-[50px] flex-1 items-center rounded-control border bg-surface"
+						:class="slugError ? 'border-danger' : 'border-border-strong'"
+					>
+						<span class="pl-4 text-[16px] text-muted">tazkflow.app/</span>
+						<input
+							id="workspace-slug"
+							:value="slug"
+							autocomplete="off"
+							spellcheck="false"
+							:aria-invalid="slugError ? 'true' : undefined"
+							aria-describedby="workspace-slug-help"
+							class="h-full min-w-0 flex-1 bg-transparent pr-4 text-[16px] text-text outline-none"
+							@input="onSlugInput($event.target)"
+						/>
+					</div>
+					<Button type="submit" variant="secondary" :loading="savingSlug" :disabled="trimDashes(slug) === workspace.slug || slug === ''">
+						{{ copy.save }}
+					</Button>
+				</div>
+				<p id="workspace-slug-help" class="mt-2 text-[14px]" :class="slugError ? 'text-danger-text' : 'text-muted'">
+					{{ slugError || copy.urlHint }}
+				</p>
 			</form>
 		</template>
 	</div>
