@@ -99,8 +99,7 @@ const timeFormats = ['12', '24'].map((value) => ({ value, label: copy.timeFormat
 	<div>
 		<div class="flex items-start justify-between gap-4">
 			<div>
-				<p class="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">{{ copy.overline }}</p>
-				<h1 class="mt-2.5 text-[28px] font-bold tracking-[-0.02em] text-text">{{ copy.title }}</h1>
+				<h1 class="text-[40px] leading-[1.05] font-extrabold tracking-[-0.035em] text-text max-md:text-[30px]">{{ copy.title }}</h1>
 			</div>
 			<!-- Polite live region: a screen reader hears "Saved" without losing focus. -->
 			<p
@@ -176,7 +175,7 @@ const timeFormats = ['12', '24'].map((value) => ({ value, label: copy.timeFormat
 					@update:model-value="(zone) => zone && save({ timezone: zone })"
 				>
 					<ComboboxAnchor
-						class="flex h-[50px] items-center rounded-control border-2 border-border-strong bg-surface px-4 focus-within:border-accent"
+						class="flex h-11 items-center rounded-control border-2 border-border-strong bg-surface px-4 focus-within:border-accent"
 					>
 						<ComboboxInput
 							v-model="timezoneQuery"

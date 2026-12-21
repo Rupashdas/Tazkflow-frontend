@@ -11,12 +11,12 @@ import { dismissToast, toasts } from '@/lib/toast'
 			v-for="item in toasts"
 			:key="item.id"
 			:type="item.tone === 'error' ? 'foreground' : 'background'"
-			class="flex items-start gap-3 rounded-card border border-border bg-surface p-4 shadow-popover"
+			class="flex items-start gap-3 rounded-control border border-border bg-surface p-4 shadow-popover"
 			@update:open="(open) => !open && dismissToast(item.id)"
 		>
 			<CircleAlert v-if="item.tone === 'error'" class="mt-0.5 size-5 shrink-0 text-danger-text" aria-hidden="true" />
 			<CircleCheck v-else class="mt-0.5 size-5 shrink-0 text-success-text" aria-hidden="true" />
-			<ToastDescription class="text-[15px] text-text">{{ item.message }}</ToastDescription>
+			<ToastDescription class="text-[15px] font-semibold text-text">{{ item.message }}</ToastDescription>
 		</ToastRoot>
 
 		<ToastViewport

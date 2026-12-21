@@ -3,16 +3,18 @@
  * the Tailwind utilities generated from these variables, so light/dark and the
  * five accents are a single attribute change on <html>.
  *
- * Values come from docs/superpowers/specs/2026-09-28-frontend-foundation-design.md §3.
+ * Values come from docs/superpowers/specs/2026-12-22-spectrum-redesign.md §3–4.
  */
 @import 'tailwindcss';
 
 @theme inline {
-  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --color-page: var(--page);
+  --color-sidebar: var(--sidebar);
   --color-surface: var(--surface);
   --color-surface-subtle: var(--surface-subtle);
+  --color-surface-raised: var(--surface-raised);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-divider: var(--divider);
@@ -29,15 +31,33 @@
   --color-accent-soft: var(--accent-soft);
   --color-accent-soft-text: var(--accent-soft-text);
   --color-accent-text: var(--accent-text);
-  --color-accent-rail: var(--accent-rail);
 
   /* Accent pickers show each palette as it is, whatever accent is active. */
-  --color-swatch-blue: #2563eb;
-  --color-swatch-violet: #6250b8;
-  --color-swatch-emerald: #1f7a5f;
-  --color-swatch-amber: #b45309;
-  --color-swatch-rose: #a8475f;
+  --color-swatch-blue: #1d3fbf;
+  --color-swatch-violet: #5b34c7;
+  --color-swatch-emerald: #0b6b5c;
+  --color-swatch-amber: #9a5200;
+  --color-swatch-rose: #9f1239;
 
+  /* Role colours. A role keeps its colour everywhere it appears (features/roles/tone.js). */
+  --color-tone-gold-bg: var(--tone-gold-bg);
+  --color-tone-gold-fg: var(--tone-gold-fg);
+  --color-tone-coral-bg: var(--tone-coral-bg);
+  --color-tone-coral-fg: var(--tone-coral-fg);
+  --color-tone-violet-bg: var(--tone-violet-bg);
+  --color-tone-violet-fg: var(--tone-violet-fg);
+  --color-tone-sky-bg: var(--tone-sky-bg);
+  --color-tone-sky-fg: var(--tone-sky-fg);
+  --color-tone-lime-bg: var(--tone-lime-bg);
+  --color-tone-lime-fg: var(--tone-lime-fg);
+  --color-tone-teal-bg: var(--tone-teal-bg);
+  --color-tone-teal-fg: var(--tone-teal-fg);
+  --color-tone-pink-bg: var(--tone-pink-bg);
+  --color-tone-pink-fg: var(--tone-pink-fg);
+  --color-tone-slate-bg: var(--tone-slate-bg);
+  --color-tone-slate-fg: var(--tone-slate-fg);
+
+  --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-success-text: var(--success-text);
   --color-warning-soft: var(--warning-soft);
@@ -46,144 +66,173 @@
   --color-danger-soft: var(--danger-soft);
   --color-danger-text: var(--danger-text);
 
-  --radius-card: 10px;
-  --radius-control: 8px;
-  --radius-chip: 6px;
-  --radius-nav: 7px;
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --radius-chip: 8px;
+  --radius-nav: 10px;
 
-  --shadow-card: 0 1px 3px rgb(16 24 40 / 0.05);
-  --shadow-popover: 0 10px 28px rgb(16 24 40 / 0.1);
+  --shadow-card: 0 1px 0 var(--border);
+  --shadow-popover: 0 12px 32px rgb(16 25 53 / 0.14);
 }
 
 /* ---------- Light (default) ---------- */
 :root {
-  --page: #f6f7f9;
+  --page: #ffffff;
+  --sidebar: #f4f6fb;
   --surface: #ffffff;
-  --surface-subtle: #f8f9fb;
-  --border: #e9ebef;
-  --border-strong: #e3e6ea;
-  --divider: #f4f5f7;
-  --row-hover: #fbfcfe;
-  --overlay: rgb(16 24 40 / 0.4);
+  --surface-subtle: #f3f5fa;
+  --surface-raised: #f6f8fd;
+  --border: #e3e8f4;
+  --border-strong: #d5dcea;
+  --divider: #eceff6;
+  --row-hover: #f6f8fd;
+  --overlay: rgb(16 25 53 / 0.45);
 
-  --text: #111827;
-  --text-secondary: #4b5563;
-  --text-muted: #69707e; /* AA (4.6:1) on --page too, not only on white */
-  --icon-muted: #c3c9d2;
+  --text: #101935;
+  --text-secondary: #44506e;
+  --text-muted: #5a6585; /* AA on white, --sidebar and --surface-subtle */
+  --icon-muted: #8a94ae;
 
-  --success-soft: #ecfdf5;
-  --success-text: #047857;
-  --warning-soft: #fdf6e8;
-  --warning-text: #92400e;
+  --success: #22c55e;
+  --success-soft: #dcfce7;
+  --success-text: #166534;
+  --warning-soft: #fff3d6;
+  --warning-text: #8a5a00;
   --danger: #b42318;
-  --danger-soft: #fef3f2;
-  --danger-text: #b42318;
+  --danger-soft: #fdecec;
+  --danger-text: #a3261e;
+
+  --tone-gold-bg: #ffe9a8;
+  --tone-gold-fg: #5c4300;
+  --tone-coral-bg: #ffd9cc;
+  --tone-coral-fg: #8a2a0d;
+  --tone-violet-bg: #e5dbff;
+  --tone-violet-fg: #4b2a9e;
+  --tone-sky-bg: #d3ecff;
+  --tone-sky-fg: #0f4c81;
+  --tone-lime-bg: #e2f5b8;
+  --tone-lime-fg: #3b5408;
+  --tone-teal-bg: #ccf2ea;
+  --tone-teal-fg: #0b5a4c;
+  --tone-pink-bg: #fdd8e7;
+  --tone-pink-fg: #86194a;
+  --tone-slate-bg: #e4e8f1;
+  --tone-slate-fg: #2f3a55;
 }
 
 /* ---------- Dark ---------- */
-/* Surfaces are lifted off black and text is not pure white: full contrast is
- * what made the first attempt uncomfortable to look at. */
+/* Navy rather than grey, so the accent and role colours sit in the same family. */
 :root[data-theme='dark'] {
-  --page: #14161a;
-  --surface: #1b1e24;
-  --surface-subtle: #21252c;
-  --border: #262a31;
-  --border-strong: #2b3039;
-  --divider: #23272e;
-  --row-hover: #1f232a;
-  --overlay: rgb(0 0 0 / 0.55);
+  --page: #0e1322;
+  --sidebar: #121a2d;
+  --surface: #151c30;
+  --surface-subtle: #1b2338;
+  --surface-raised: #192136;
+  --border: #26304a;
+  --border-strong: #313c58;
+  --divider: #1f2840;
+  --row-hover: #192136;
+  --overlay: rgb(3 6 15 / 0.6);
 
-  --text: #dfe3e9;
-  --text-secondary: #aeb5c0;
-  --text-muted: #949ba6;
-  --icon-muted: #6a7280;
+  --text: #e4e8f4;
+  --text-secondary: #b3bcd4;
+  --text-muted: #959fba;
+  --icon-muted: #5e6886;
 
-  --success-soft: rgb(90 175 145 / 0.13);
-  --success-text: #6fbf9b;
-  --warning-soft: rgb(196 152 86 / 0.13);
-  --warning-text: #cda772;
-  --danger: #a8514b;
-  --danger-soft: rgb(200 120 115 / 0.13);
-  --danger-text: #e39b95;
+  --success: #4ade80;
+  --success-soft: rgb(74 222 128 / 0.13);
+  --success-text: #7ad7a0;
+  --warning-soft: rgb(224 180 106 / 0.13);
+  --warning-text: #e0b46a;
+  --danger: #b43c3c;
+  --danger-soft: rgb(240 120 120 / 0.13);
+  --danger-text: #f2a3a3;
+
+  --tone-gold-bg: rgb(242 207 107 / 0.16);
+  --tone-gold-fg: #f2cf6b;
+  --tone-coral-bg: rgb(247 165 140 / 0.16);
+  --tone-coral-fg: #f7a58c;
+  --tone-violet-bg: rgb(188 168 255 / 0.16);
+  --tone-violet-fg: #bca8ff;
+  --tone-sky-bg: rgb(140 199 245 / 0.16);
+  --tone-sky-fg: #8cc7f5;
+  --tone-lime-bg: rgb(181 219 106 / 0.16);
+  --tone-lime-fg: #b5db6a;
+  --tone-teal-bg: rgb(111 214 193 / 0.16);
+  --tone-teal-fg: #6fd6c1;
+  --tone-pink-bg: rgb(245 155 192 / 0.16);
+  --tone-pink-fg: #f59bc0;
+  --tone-slate-bg: rgb(185 194 216 / 0.16);
+  --tone-slate-fg: #b9c2d8;
 }
 
 /* ---------- Accents, light ---------- */
-/* --accent-contrast is white everywhere: white text on a mid-tone fill reads
- * calmly, while dark text on a bright fill glows. */
+/* --accent fills buttons (white text on it); --accent-text is accent-coloured
+ * text on the page. In light mode they are the same colour. */
 :root {
   --accent-contrast: #ffffff;
 }
 
 :root[data-accent='blue'], :root:not([data-accent]) {
-  --accent: #2563eb;
-  --accent-soft: #eff4ff;
-  --accent-soft-text: #1d4ed8;
-  --accent-text: #2563eb;
-  --accent-rail: #2563eb;
+  --accent: #1d3fbf;
+  --accent-soft: #eef2ff;
+  --accent-soft-text: #1d3fbf;
+  --accent-text: #1d3fbf;
 }
 :root[data-accent='violet'] {
-  --accent: #6250b8;
-  --accent-soft: #f2f1fa;
-  --accent-soft-text: #54459f;
-  --accent-text: #6250b8;
-  --accent-rail: #6250b8;
+  --accent: #5b34c7;
+  --accent-soft: #f1ecff;
+  --accent-soft-text: #4b2a9e;
+  --accent-text: #5b34c7;
 }
 :root[data-accent='emerald'] {
-  --accent: #1f7a5f;
-  --accent-soft: #edf7f2;
-  --accent-soft-text: #186450;
-  --accent-text: #1f7a5f;
-  --accent-rail: #1f7a5f;
+  --accent: #0b6b5c;
+  --accent-soft: #e3f6f1;
+  --accent-soft-text: #0b5a4c;
+  --accent-text: #0b6b5c;
 }
 :root[data-accent='amber'] {
-  --accent: #b45309;
-  --accent-soft: #fdf6e8;
-  --accent-soft-text: #92400e;
-  --accent-text: #b45309;
-  --accent-rail: #b45309;
+  --accent: #9a5200;
+  --accent-soft: #fff1dc;
+  --accent-soft-text: #7d4300;
+  --accent-text: #9a5200;
 }
 :root[data-accent='rose'] {
-  --accent: #a8475f;
-  --accent-soft: #fbf1f3;
-  --accent-soft-text: #8e3a4f;
-  --accent-text: #a8475f;
-  --accent-rail: #a8475f;
+  --accent: #9f1239;
+  --accent-soft: #ffe9ef;
+  --accent-soft-text: #86194a;
+  --accent-text: #9f1239;
 }
 
 /* ---------- Accents, dark ---------- */
 :root[data-theme='dark'][data-accent='blue'],
 :root[data-theme='dark']:not([data-accent]) {
-  --accent: #3f6ac9;
-  --accent-soft: rgb(99 140 220 / 0.14);
-  --accent-soft-text: #a6c0e8;
-  --accent-text: #8fb1e2;
-  --accent-rail: #5b86d6;
+  --accent: #4c6fe0;
+  --accent-soft: rgb(124 152 240 / 0.16);
+  --accent-soft-text: #b5c6fa;
+  --accent-text: #9ab1f7;
 }
 :root[data-theme='dark'][data-accent='violet'] {
-  --accent: #6558bb;
-  --accent-soft: rgb(139 126 215 / 0.14);
-  --accent-soft-text: #bdb2e6;
-  --accent-text: #ab9fdd;
-  --accent-rail: #8175c9;
+  --accent: #6f52d9;
+  --accent-soft: rgb(170 148 245 / 0.16);
+  --accent-soft-text: #cbbef8;
+  --accent-text: #b7a6f5;
 }
 :root[data-theme='dark'][data-accent='emerald'] {
-  --accent: #2f7c63;
-  --accent-soft: rgb(90 175 145 / 0.13);
-  --accent-soft-text: #9ccbb8;
-  --accent-text: #84bda7;
-  --accent-rail: #479a7c;
+  --accent: #1f7f6c;
+  --accent-soft: rgb(111 205 183 / 0.14);
+  --accent-soft-text: #9fdecf;
+  --accent-text: #6fcdb7;
 }
 :root[data-theme='dark'][data-accent='amber'] {
-  --accent: #96682c;
-  --accent-soft: rgb(196 152 86 / 0.13);
-  --accent-soft-text: #d8b483;
-  --accent-text: #cda772;
-  --accent-rail: #b98a45;
+  --accent: #946012;
+  --accent-soft: rgb(224 180 106 / 0.14);
+  --accent-soft-text: #ecca92;
+  --accent-text: #e0b46a;
 }
 :root[data-theme='dark'][data-accent='rose'] {
-  --accent: #a84f68;
-  --accent-soft: rgb(205 130 155 / 0.13);
-  --accent-soft-text: #e0abbb;
-  --accent-text: #d698a9;
-  --accent-rail: #c4738b;
+  --accent: #be3d63;
+  --accent-soft: rgb(240 154 179 / 0.14);
+  --accent-soft-text: #f6bccc;
+  --accent-text: #f09ab3;
 }

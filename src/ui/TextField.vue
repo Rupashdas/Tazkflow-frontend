@@ -17,7 +17,7 @@ const id = useId()
 
 <template>
 	<div>
-		<label :for="id" class="mb-2 block text-[14px] font-semibold text-text">{{ label }}</label>
+		<label :for="id" class="mb-2 block text-[14px] font-bold text-text">{{ label }}</label>
 
 		<input
 			:id="id"
@@ -26,7 +26,7 @@ const id = useId()
 			:autocomplete="autocomplete"
 			:aria-invalid="error ? 'true' : undefined"
 			:aria-describedby="error || hint ? `${id}-help` : undefined"
-			class="h-[50px] w-full rounded-control border bg-surface px-4 text-[16px] text-text placeholder:text-muted"
+			class="h-11 w-full rounded-control border bg-surface px-4 text-[16px] text-text placeholder:text-muted"
 			:class="error ? 'border-danger' : 'border-border-strong'"
 			@input="$emit('update:modelValue', $event.target.value)"
 		/>

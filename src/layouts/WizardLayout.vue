@@ -9,12 +9,12 @@ const copy = onboardingCopy.steps
 </script>
 
 <template>
-	<div class="min-h-screen bg-page">
+	<div class="min-h-screen bg-sidebar">
 		<header class="flex h-[68px] items-center gap-3 border-b border-border bg-surface px-8">
-			<div class="flex size-[34px] items-center justify-center rounded-[9px] bg-text text-[15px] font-bold text-page">
+			<div class="flex size-[34px] items-center justify-center rounded-[10px] bg-accent text-[16px] font-extrabold text-accent-contrast">
 				T
 			</div>
-			<span class="text-[17px] font-bold text-text">Tazkflow</span>
+			<span class="text-[17px] font-extrabold text-text">Tazkflow</span>
 			<span class="ml-auto flex items-center gap-3 text-[15px] text-secondary">
 				<span class="size-[34px] rounded-full bg-surface-subtle" />
 				{{ auth.user?.name }}
@@ -46,7 +46,7 @@ const copy = onboardingCopy.steps
 					</li>
 				</ol>
 
-				<div class="rounded-card border border-border bg-surface p-9 shadow-card max-md:p-6">
+				<div class="rounded-card border border-border bg-surface p-9 shadow-popover max-md:p-6">
 					<slot />
 				</div>
 			</div>

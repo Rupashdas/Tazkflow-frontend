@@ -1,4 +1,4 @@
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/plus-jakarta-sans';
 @import './tokens.css';
 
 html {
@@ -12,9 +12,9 @@ body {
   margin: 0;
   background-color: var(--page);
   color: var(--text);
-  font-family: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-size: 16px;
-  line-height: 1.55;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -22,6 +22,12 @@ body {
  * palette. Keyboard users need it; mouse clicks do not show it. */
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline-offset: 2px;
   border-radius: 4px;
+}
+
+/* Headings and panels that receive focus from code (tabindex="-1") are where
+ * the reader lands, not controls: no ring around them. */
+[tabindex='-1']:focus-visible {
+  outline: none;
 }

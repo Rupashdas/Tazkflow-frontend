@@ -84,7 +84,7 @@ async function submit() {
 
 <template>
 	<WizardLayout :step="1">
-		<h1 class="text-[28px] font-bold leading-tight tracking-[-0.02em] text-text">{{ copy.title }}</h1>
+		<h1 class="text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] text-text">{{ copy.title }}</h1>
 		<p class="mt-2 text-secondary">{{ copy.subtitle }}</p>
 
 		<form class="mt-8 flex flex-col gap-[26px]" @submit.prevent="submit">
@@ -97,7 +97,7 @@ async function submit() {
 			<div>
 				<label class="mb-2 block text-[14px] font-semibold text-text" for="workspace-slug">{{ copy.slug }}</label>
 				<div
-					class="flex h-[50px] overflow-hidden rounded-control border focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-accent"
+					class="flex h-11 overflow-hidden rounded-control border focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-accent"
 					:class="errors.slug ? 'border-danger' : 'border-border-strong'"
 				>
 					<span class="flex items-center border-r border-border-strong bg-surface-subtle px-3.5 text-[15px] text-secondary">

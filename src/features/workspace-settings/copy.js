@@ -1,6 +1,5 @@
 export const generalCopy = {
 	screen: {
-		overline: 'Workspace',
 		title: 'General',
 		subtitle: 'This workspace’s name, address and ownership.',
 		detailsTitle: 'Workspace',

@@ -1,5 +1,4 @@
 export const homeCopy = {
-	overline: 'Workspace',
 	greeting: 'Welcome back, {name}',
 	emptyTitle: 'Projects are coming next',
 	emptyBody:

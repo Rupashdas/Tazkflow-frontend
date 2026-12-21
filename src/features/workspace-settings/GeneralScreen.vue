@@ -133,20 +133,19 @@ async function leave() {
 
 <template>
 	<div class="max-w-[720px]">
-		<p class="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">{{ copy.overline }}</p>
-		<h1 class="mt-2.5 text-[28px] font-bold tracking-[-0.02em] text-text">{{ copy.title }}</h1>
+		<h1 class="text-[40px] leading-[1.05] font-extrabold tracking-[-0.035em] text-text max-md:text-[30px]">{{ copy.title }}</h1>
 		<p class="mt-2 text-secondary">{{ copy.subtitle }}</p>
 
 		<div v-if="isPending" class="mt-8 h-[220px] animate-pulse rounded-card bg-surface-subtle" />
 
 		<div v-else-if="isError" class="mt-8 rounded-card border border-border bg-surface p-8 shadow-card">
-			<h2 class="text-[20px] font-semibold text-text">{{ copy.errorTitle }}</h2>
+			<h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.errorTitle }}</h2>
 			<button class="mt-4 text-[15px] font-semibold text-accent-text" @click="refetch()">{{ copy.retry }}</button>
 		</div>
 
 		<template v-else>
 			<section class="mt-8 rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5">
-				<h2 class="text-[20px] font-semibold text-text">{{ copy.detailsTitle }}</h2>
+				<h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.detailsTitle }}</h2>
 				<dl class="mt-5 grid grid-cols-[140px_1fr] gap-x-6 gap-y-4 text-[15px] @max-xl:grid-cols-1 @max-xl:gap-y-1">
 					<dt class="text-muted">{{ copy.name }}</dt>
 					<dd class="text-text @max-xl:mb-3">{{ workspace.name }}</dd>
@@ -182,7 +181,7 @@ async function leave() {
 				<label for="workspace-slug" class="mb-2 block text-[14px] font-semibold text-text">{{ copy.url }}</label>
 				<div class="flex items-start gap-3 @max-xl:flex-col @max-xl:items-stretch">
 					<div
-						class="flex h-[50px] flex-1 items-center rounded-control border bg-surface"
+						class="flex h-11 flex-1 items-center rounded-control border bg-surface"
 						:class="slugError ? 'border-danger' : 'border-border-strong'"
 					>
 						<span class="pl-4 text-[16px] text-muted">tazkflow.app/</span>
@@ -207,7 +206,7 @@ async function leave() {
 			</form>
 
 			<section class="mt-10">
-				<h2 class="text-[13px] font-semibold uppercase tracking-[0.08em] text-danger-text">{{ copy.dangerTitle }}</h2>
+				<h2 class="text-[13px] font-bold text-danger-text">{{ copy.dangerTitle }}</h2>
 				<div class="mt-3 divide-y divide-divider rounded-card border border-danger-text/40 bg-surface shadow-card">
 					<div v-if="isOwner" class="flex items-center justify-between gap-6 p-6 @max-xl:flex-col @max-xl:items-start">
 						<div>

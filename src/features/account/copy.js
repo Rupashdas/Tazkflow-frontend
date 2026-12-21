@@ -1,6 +1,5 @@
 export const accountCopy = {
 	profile: {
-		overline: 'My account',
 		title: 'Profile',
 		subtitle: 'How you appear to people in every workspace you belong to.',
 		name: 'Full name',
@@ -20,7 +19,6 @@ export const accountCopy = {
 		removeFailed: 'We could not remove the photo. Please try again.',
 	},
 	security: {
-		overline: 'My account',
 		title: 'Email & password',
 		subtitle: 'What you sign in with.',
 		emailTitle: 'Email',
@@ -58,7 +56,6 @@ export const accountCopy = {
 		failed: 'We could not start the change. Please try again.',
 	},
 	preferences: {
-		overline: 'My account',
 		title: 'Preferences',
 		subtitle: 'How Tazkflow looks and how it shows dates and times. These follow you to every workspace and device.',
 		saving: 'Saving…',

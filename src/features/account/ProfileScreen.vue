@@ -93,8 +93,7 @@ async function submit() {
 
 <template>
 	<div>
-		<p class="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">{{ copy.overline }}</p>
-		<h1 class="mt-2.5 text-[28px] font-bold tracking-[-0.02em] text-text">{{ copy.title }}</h1>
+		<h1 class="text-[40px] leading-[1.05] font-extrabold tracking-[-0.035em] text-text max-md:text-[30px]">{{ copy.title }}</h1>
 		<p class="mt-2 text-secondary">{{ copy.subtitle }}</p>
 
 		<section class="mt-8 flex items-center gap-6 rounded-card border border-border bg-surface p-7 shadow-card @max-xl:flex-col @max-xl:items-start max-md:p-5">

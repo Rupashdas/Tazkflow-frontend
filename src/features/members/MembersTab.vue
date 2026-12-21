@@ -1,7 +1,8 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import { MoreHorizontal, RotateCcw, Search, SearchX } from 'lucide-vue-next'
+import { Lock, MoreHorizontal, RotateCcw, Search, SearchX, X } from 'lucide-vue-next'
 import { DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger } from 'reka-ui'
 import Avatar from '@/ui/Avatar.vue'
 import Button from '@/ui/Button.vue'
@@ -17,6 +18,8 @@ import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import { useCan } from '@/features/workspaces/useCan'
 import { useCurrentWorkspace } from '@/features/workspaces/queries'
 import { useGrantableRoles } from '@/features/roles/useGrantableRoles'
+import { roleTone } from '@/features/roles/tone'
+import MemberPanel from './MemberPanel.vue'
 import { useMembers } from './queries'
 import { membersCopy } from './copy'
 
@@ -31,25 +34,26 @@ const search = ref('')
 // Ask the API once typing pauses, not on every keystroke.
 const { settled: searched, now: searchNow } = useDebounced(computed(() => search.value.trim()))
 
-// A role id or 'none', and 'active' or 'deactivated'. 'all' leaves the filter out.
-const roleFilter = ref('all')
+// The role comes from the URL (?role=), set by the role blocks above the tabs.
+// 'active' or 'deactivated' for the status; 'all' leaves it out.
+const route = useRoute()
+const router = useRouter()
+const roleFilter = computed(() => route.query.role ?? 'all')
 const statusFilter = ref('all')
 const filtered = computed(() => roleFilter.value !== 'all' || statusFilter.value !== 'all')
+const filteredRole = computed(() => (roles.value ?? []).find((role) => String(role.id) === roleFilter.value) ?? null)
+
+function clearRole() {
+	router.replace({ query: { ...route.query, role: undefined } })
+}
 
 // A button press needs no pause: empty everything at once so the list is back now.
 function clearFilters() {
 	search.value = ''
 	searchNow('')
-	roleFilter.value = 'all'
+	clearRole()
 	statusFilter.value = 'all'
 }
-
-// The roles come from roles.view; without it there is nothing to pick from.
-const roleFilterOptions = computed(() => [
-	{ value: 'all', label: copy.allRoles },
-	...(roles.value ?? []).map((role) => ({ value: String(role.id), label: role.label })),
-	{ value: 'none', label: copy.noRole },
-])
 
 const statusFilterOptions = [
 	{ value: 'all', label: copy.allStatuses },
@@ -75,6 +79,23 @@ const manageable = (member) =>
 
 /** The role becomes a dropdown only when there is a role to pick. */
 const roleEditable = (member) => manageable(member) && roleOptions.value.length > 0
+
+/** The member whose details are open beside the list (?member=), if they are in the list. */
+const selected = computed(() => members.value.find((member) => String(member.id) === route.query.member) ?? null)
+const selectedRole = computed(() => (roles.value ?? []).find((role) => role.id === selected.value?.role?.id) ?? null)
+
+function openMember(member) {
+	router.replace({ query: { ...route.query, member: String(member.id) } })
+}
+
+// Focus goes back to the name that opened the panel.
+function closeMember() {
+	const id = selected.value?.id
+	router.replace({ query: { ...route.query, member: undefined } })
+	nextTick(() => document.querySelector(`[data-open-for="${id}"]`)?.focus())
+}
+
+const toneOf = (member) => roleTone(member.role, member.is_owner)
 
 const membersKey = () => ['workspace', workspace.slug, 'members']
 
@@ -180,26 +201,18 @@ const { mutate: remove, isPending: removingNow } = useMutation({
 
 <template>
 	<div>
-		<div class="mb-4 flex flex-wrap gap-3 @max-xl:flex-col">
-			<label class="relative block w-[360px] @max-xl:w-full">
+		<div class="mb-4 flex flex-wrap items-center gap-3 @max-xl:flex-col @max-xl:items-stretch">
+			<label class="relative block w-[340px] @max-xl:w-full">
 				<span class="sr-only">{{ copy.search }}</span>
-				<Search class="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-icon-muted" aria-hidden="true" />
+				<Search class="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
 				<input
 					ref="searchInput"
 					v-model="search"
 					type="search"
 					:placeholder="copy.search"
-					class="h-[50px] w-full rounded-control border border-border-strong bg-surface pl-11 pr-4 text-[16px] text-text placeholder:text-muted"
+					class="h-11 w-full rounded-control border border-border-strong bg-surface pr-4 pl-11 text-[16px] text-text placeholder:text-muted"
 				/>
 			</label>
-
-			<SelectField
-				v-if="roles"
-				v-model="roleFilter"
-				:options="roleFilterOptions"
-				:aria-label="copy.roleFilter"
-				class="w-[184px] @max-xl:w-full"
-			/>
 
 			<SelectField
 				v-model="statusFilter"
@@ -207,6 +220,18 @@ const { mutate: remove, isPending: removingNow } = useMutation({
 				:aria-label="copy.statusFilter"
 				class="w-[184px] @max-xl:w-full"
 			/>
+
+			<button
+				v-if="filteredRole"
+				type="button"
+				:aria-label="copy.showEveryRole"
+				class="flex h-9 items-center gap-1.5 rounded-full pr-2.5 pl-3.5 text-[14px] font-extrabold"
+				:class="[roleTone(filteredRole).bg, roleTone(filteredRole).fg]"
+				@click="clearRole"
+			>
+				{{ fill(copy.onlyRole, { role: filteredRole.label }) }}
+				<X class="size-4" stroke-width="2.6" aria-hidden="true" />
+			</button>
 
 			<!-- Only when something is narrowing the list; pushed to the row's right end. -->
 			<Button v-if="search || filtered" variant="ghost" class="ml-auto @max-xl:ml-0" @click="clearFilters">
@@ -216,108 +241,124 @@ const { mutate: remove, isPending: removingNow } = useMutation({
 		</div>
 
 		<div v-if="isPending" class="space-y-2">
-			<div v-for="n in 4" :key="n" class="h-[72px] animate-pulse rounded-card bg-surface-subtle" />
+			<div v-for="n in 4" :key="n" class="h-16 animate-pulse rounded-card bg-surface-subtle" />
 		</div>
 
-		<div v-else-if="isError" class="rounded-card border border-border bg-surface p-8 shadow-card">
-			<h2 class="text-[20px] font-semibold text-text">{{ copy.errorTitle }}</h2>
-			<button class="mt-4 text-[15px] font-semibold text-accent-text" @click="refetch()">{{ copy.retry }}</button>
+		<div v-else-if="isError" class="rounded-card border border-border bg-surface p-8">
+			<h2 class="text-[20px] font-extrabold text-text">{{ copy.errorTitle }}</h2>
+			<button class="mt-4 text-[15px] font-bold text-accent-text" @click="refetch()">{{ copy.retry }}</button>
 		</div>
 
-		<div
-			v-else-if="members.length === 0"
-			class="flex flex-col items-center rounded-card border border-border bg-surface px-8 py-14 text-center shadow-card"
-		>
+		<div v-else-if="members.length === 0" class="flex flex-col items-center rounded-card bg-surface-raised px-8 py-14 text-center">
 			<div class="flex size-12 items-center justify-center rounded-card bg-accent-soft">
 				<SearchX class="size-6 text-accent-soft-text" aria-hidden="true" />
 			</div>
-			<h2 class="mt-5 max-w-[520px] break-words text-[20px] font-semibold text-text">
+			<h2 class="mt-5 max-w-[520px] text-[20px] font-extrabold break-words text-text">
 				{{ searched ? fill(copy.noMatchTitle, { search: searched }) : copy.noFilterMatchTitle }}
 			</h2>
 			<p class="mt-2 max-w-[420px] text-secondary">{{ searched && !filtered ? copy.noMatchBody : copy.noFilterMatchBody }}</p>
-			<Button variant="secondary" class="mt-6" @click="clearFilters">
+			<Button class="mt-6" @click="clearFilters">
 				{{ filtered ? copy.clearFilters : copy.clearSearch }}
 			</Button>
 		</div>
 
-		<!-- @container: a row breaks into two lines when the list itself is narrow, on a phone or beside two sidebars. -->
-		<ul v-else class="@container divide-y divide-divider rounded-card border border-border bg-surface shadow-card">
-			<li v-for="member in members" :key="member.id" class="flex min-h-[72px] flex-wrap items-center gap-4 px-5 py-3 @max-2xl:gap-y-2">
-				<Avatar :name="member.name" :src="member.avatar" />
-
-				<!-- Two lines: avatar 44 + actions 44 + two gaps 32 leave the rest for the name. -->
-				<div class="min-w-0 flex-1 @max-2xl:basis-[calc(100%-120px)]">
-					<p class="flex items-center gap-2 text-[15px] font-semibold text-text">
-						<span class="truncate">{{ member.name }}</span>
-						<span v-if="member.id === auth.user.id" class="shrink-0 font-normal text-muted">{{ copy.you }}</span>
-						<span
-							v-if="member.is_owner"
-							class="shrink-0 rounded-chip bg-accent-soft px-2 py-0.5 text-[14px] font-semibold text-accent-soft-text"
-						>
-							{{ copy.owner }}
-						</span>
-					</p>
-					<p class="truncate text-[14px] text-muted">{{ member.email }}</p>
-				</div>
-
-				<div class="w-[180px] shrink-0 @max-2xl:order-last @max-2xl:ml-[60px] @max-2xl:w-auto @max-2xl:min-w-0 @max-2xl:flex-1">
-					<SelectField
-						v-if="roleEditable(member)"
-						:model-value="String(member.role?.id ?? '')"
-						:options="roleOptions"
-						:aria-label="fill(copy.roleLabel, { name: member.name })"
-						:disabled="changingRole && roleChange?.member.id === member.id"
-						class="w-full"
-						@update:model-value="(roleId) => changeRole({ member, roleId })"
-					/>
-					<span v-else class="block truncate text-[15px] text-secondary">{{ member.role?.label ?? copy.noRole }}</span>
-				</div>
-
-				<!-- The word, not just the colour, says which state it is. -->
-				<span class="w-[120px] shrink-0 @max-2xl:order-last @max-2xl:w-auto">
-					<span
-						class="rounded-chip px-2 py-1 text-[14px] font-medium"
-						:class="member.is_active ? 'bg-success-soft text-success-text' : 'bg-surface-subtle text-muted'"
+		<!-- The list, and beside it the open member. Below 896px of room the details slide over as a sheet. -->
+		<div v-else class="flex items-start gap-6">
+			<ul class="@container min-w-0 flex-1">
+				<li
+					v-for="member in members"
+					:key="member.id"
+					class="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-1 rounded-card px-2.5 py-2 hover:bg-row-hover"
+					:class="selected?.id === member.id ? 'bg-surface-raised ring-2 ring-accent ring-inset hover:bg-surface-raised' : ''"
+				>
+					<button
+						type="button"
+						:data-open-for="member.id"
+						:aria-label="fill(copy.open, { name: member.name })"
+						:aria-expanded="selected?.id === member.id"
+						class="flex min-w-0 flex-1 items-center gap-3.5 rounded-control p-1 text-left @max-xl:basis-[calc(100%-60px)]"
+						@click="openMember(member)"
 					>
+						<Avatar :name="member.name" :src="member.avatar" :tone="`${toneOf(member).bg} ${toneOf(member).fg}`" />
+						<span class="min-w-0">
+							<span class="flex items-center gap-2 text-[15px] font-bold" :class="member.is_active ? 'text-text' : 'text-muted'">
+								<span class="truncate">{{ member.name }}</span>
+								<span v-if="member.id === auth.user.id" class="shrink-0 font-normal text-muted">{{ copy.you }}</span>
+							</span>
+							<span class="block truncate text-[13px] text-muted">{{ member.email }}</span>
+						</span>
+					</button>
+
+					<span class="w-[136px] shrink-0 @max-xl:order-last @max-xl:ml-[62px] @max-xl:w-auto">
+						<span
+							class="inline-flex h-8 max-w-full items-center gap-1.5 rounded-chip px-3 text-[13px] font-extrabold"
+							:class="[toneOf(member).bg, toneOf(member).fg]"
+						>
+							<Lock v-if="member.is_owner" class="size-3.5 shrink-0" aria-hidden="true" />
+							<span class="truncate">{{ member.is_owner ? copy.owner : (member.role?.label ?? copy.noRole) }}</span>
+						</span>
+					</span>
+
+					<!-- The word, not just the colour, says which state it is. -->
+					<span
+						class="flex w-[116px] shrink-0 items-center gap-2 text-[13px] font-bold @max-xl:order-last @max-xl:w-auto"
+						:class="member.is_active ? 'text-success-text' : 'text-muted'"
+					>
+						<span class="size-[9px] rounded-[3px]" :class="member.is_active ? 'bg-success' : 'bg-border-strong'" aria-hidden="true" />
 						{{ member.is_active ? copy.active : copy.deactivated }}
 					</span>
-				</span>
 
-				<span class="w-[150px] shrink-0 text-[14px] text-muted @max-2xl:hidden">{{ joined(member) }}</span>
+					<span v-if="!selected" class="w-[140px] shrink-0 text-[13px] text-muted @max-3xl:hidden">{{ joined(member) }}</span>
 
-				<div class="flex w-11 shrink-0 justify-end">
-					<DropdownMenuRoot v-if="manageable(member)">
-						<DropdownMenuTrigger
-							:aria-label="fill(copy.actions, { name: member.name })"
-							:data-actions-for="member.id"
-							class="flex size-10 items-center justify-center rounded-control text-icon-muted hover:bg-surface-subtle hover:text-text"
-						>
-							<MoreHorizontal class="size-5" aria-hidden="true" />
-						</DropdownMenuTrigger>
-						<DropdownMenuPortal>
-							<DropdownMenuContent
-								align="end"
-								:side-offset="6"
-								class="z-50 w-[200px] rounded-card border border-border bg-surface p-2 shadow-popover"
+					<div class="flex w-10 shrink-0 justify-end">
+						<DropdownMenuRoot v-if="manageable(member)">
+							<DropdownMenuTrigger
+								:aria-label="fill(copy.actions, { name: member.name })"
+								:data-actions-for="member.id"
+								class="flex size-10 items-center justify-center rounded-nav text-muted hover:bg-surface-subtle hover:text-text"
 							>
-								<DropdownMenuItem
-									class="cursor-pointer rounded-nav px-3 py-2.5 text-[15px] text-text outline-none data-highlighted:bg-surface-subtle"
-									@select="setAccess({ member, isActive: !member.is_active })"
+								<MoreHorizontal class="size-5" aria-hidden="true" />
+							</DropdownMenuTrigger>
+							<DropdownMenuPortal>
+								<DropdownMenuContent
+									align="end"
+									:side-offset="6"
+									class="z-50 w-[200px] rounded-control border border-border bg-surface p-1.5 shadow-popover"
 								>
-									{{ member.is_active ? copy.deactivate : copy.activate }}
-								</DropdownMenuItem>
-								<DropdownMenuItem
-									class="cursor-pointer rounded-nav px-3 py-2.5 text-[15px] text-danger-text outline-none data-highlighted:bg-danger-soft"
-									@select="askRemove(member)"
-								>
-									{{ copy.remove }}
-								</DropdownMenuItem>
-							</DropdownMenuContent>
-						</DropdownMenuPortal>
-					</DropdownMenuRoot>
-				</div>
-			</li>
-		</ul>
+									<DropdownMenuItem
+										class="cursor-pointer rounded-nav px-3 py-2.5 text-[15px] text-text outline-none data-highlighted:bg-surface-subtle"
+										@select="setAccess({ member, isActive: !member.is_active })"
+									>
+										{{ member.is_active ? copy.deactivate : copy.activate }}
+									</DropdownMenuItem>
+									<DropdownMenuItem
+										class="cursor-pointer rounded-nav px-3 py-2.5 text-[15px] text-danger-text outline-none data-highlighted:bg-danger-soft"
+										@select="askRemove(member)"
+									>
+										{{ copy.remove }}
+									</DropdownMenuItem>
+								</DropdownMenuContent>
+							</DropdownMenuPortal>
+						</DropdownMenuRoot>
+					</div>
+				</li>
+			</ul>
+
+			<MemberPanel
+				v-if="selected"
+				:member="selected"
+				:role="selectedRole"
+				:role-options="roleOptions"
+				:role-editable="roleEditable(selected)"
+				:manageable="manageable(selected)"
+				:changing-role="changingRole && roleChange?.member.id === selected.id"
+				class="sticky top-20 w-[340px] shrink-0 @max-4xl:fixed @max-4xl:inset-y-0 @max-4xl:top-0 @max-4xl:right-0 @max-4xl:z-40 @max-4xl:w-[min(380px,100vw)] @max-4xl:overflow-y-auto @max-4xl:rounded-none @max-4xl:shadow-popover"
+				@close="closeMember"
+				@change-role="(roleId) => changeRole({ member: selected, roleId })"
+				@toggle-access="setAccess({ member: selected, isActive: !selected.is_active })"
+				@remove="askRemove(selected)"
+			/>
+		</div>
 
 		<div v-if="!isPending && !isError && hasNextPage" class="mt-4 flex justify-center">
 			<Button variant="secondary" :loading="isFetchingNextPage" @click="fetchNextPage()">{{ copy.loadMore }}</Button>

@@ -21,21 +21,19 @@ const issue = computed(() => {
 </script>
 
 <template>
-	<div class="min-h-screen bg-page">
+	<div class="min-h-screen bg-sidebar">
 		<header class="flex h-[68px] items-center gap-3 border-b border-border bg-surface px-8">
-			<div class="flex size-[34px] items-center justify-center rounded-[9px] bg-text text-[15px] font-bold text-page">
+			<div class="flex size-[34px] items-center justify-center rounded-[10px] bg-accent text-[16px] font-extrabold text-accent-contrast">
 				T
 			</div>
-			<span class="text-[17px] font-bold text-text">Tazkflow</span>
+			<span class="text-[17px] font-extrabold text-text">Tazkflow</span>
 		</header>
 
 		<div class="mx-auto max-w-[720px] px-6 py-12">
 			<p v-if="issue" class="mb-8 rounded-control bg-warning-soft px-4 py-3 text-[14px] text-warning-text" role="status">
 				{{ issue }}
 			</p>
-			
-			<p class="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">{{ copy.overline }}</p>
-			<h1 class="mt-2.5 text-[28px] font-bold tracking-[-0.02em] text-text">{{ copy.title }}</h1>
+			<h1 class="text-[40px] leading-[1.05] font-extrabold tracking-[-0.035em] text-text max-md:text-[30px]">{{ copy.title }}</h1>
 			<p class="mt-2 text-secondary">{{ copy.subtitle }}</p>
 
 			<div v-if="isPending" class="mt-8 space-y-3">
@@ -43,7 +41,7 @@ const issue = computed(() => {
 			</div>
 
 			<div v-else-if="isError" class="mt-8 rounded-card border border-border bg-surface p-8 shadow-card">
-				<h2 class="text-[20px] font-semibold text-text">{{ copy.errorTitle }}</h2>
+				<h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.errorTitle }}</h2>
 				<button class="mt-4 text-[15px] font-semibold text-accent-text" @click="refetch()">{{ copy.retry }}</button>
 			</div>
 
@@ -51,7 +49,7 @@ const issue = computed(() => {
 				v-else-if="workspaces && workspaces.length === 0"
 				class="mt-8 rounded-card border border-border bg-surface p-9 text-center shadow-card"
 			>
-				<h2 class="text-[20px] font-semibold text-text">{{ copy.emptyTitle }}</h2>
+				<h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.emptyTitle }}</h2>
 				<p class="mx-auto mt-2 max-w-[420px] text-secondary">{{ copy.emptyBody }}</p>
 				<div class="mt-6 flex justify-center">
 					<Button @click="router.push('/welcome')">
@@ -69,12 +67,12 @@ const issue = computed(() => {
 						class="flex items-center gap-5 rounded-card border border-border bg-surface p-5 shadow-card"
 					>
 						<span
-							class="flex size-11 shrink-0 items-center justify-center rounded-card bg-surface-subtle text-[15px] font-bold text-secondary"
+							class="flex size-11 shrink-0 items-center justify-center rounded-control bg-accent-soft text-[15px] font-extrabold text-accent-soft-text"
 						>
 							{{ initials(item.name) }}
 						</span>
 						<span class="min-w-0 flex-1">
-							<span class="block truncate text-[16px] font-semibold text-text">{{ item.name }}</span>
+							<span class="block truncate text-[16px] font-extrabold text-text">{{ item.name }}</span>
 							<span class="block truncate text-[14px] text-muted">
 								tazkflow.app/{{ item.slug }} · {{ item.is_owner ? copy.owner : (item.role?.label ?? '—') }}
 							</span>

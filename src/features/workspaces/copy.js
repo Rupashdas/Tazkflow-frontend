@@ -6,9 +6,11 @@ export const workspaceCopy = {
 	},
 	shell: {
 		home: 'Home',
+		settings: 'Settings',
 		accountSettings: 'Account settings',
 		workspaceSettings: 'Workspace settings',
 		signOut: 'Sign out',
+		accountMenu: 'Your account',
 		openMenu: 'Open menu',
 		closeMenu: 'Close menu',
 		menu: 'Menu',
@@ -22,7 +24,6 @@ export const workspaceCopy = {
 		create: 'Create a workspace',
 	},
 	list: {
-		overline: 'Your account',
 		title: 'Workspaces',
 		subtitle: 'Open one, or create another for a different team.',
 		open: 'Open',

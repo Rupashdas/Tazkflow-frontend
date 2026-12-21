@@ -64,7 +64,7 @@ async function signOut() {
 
 <template>
 	<AuthLayout>
-		<h1 class="text-[28px] font-bold leading-tight tracking-[-0.02em] text-text">{{ copy.title }}</h1>
+		<h1 class="text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] text-text">{{ copy.title }}</h1>
 		<p class="mt-2 text-secondary">{{ subtitle }}</p>
 
 		<p class="mt-5 rounded-control bg-accent-soft px-4 py-3 text-[14px] text-accent-soft-text">

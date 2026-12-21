@@ -40,14 +40,14 @@ function closeAutoFocus(event) {
 				:class="width"
 				@close-auto-focus="closeAutoFocus"
 			>
-				<DialogTitle class="pr-8 text-[20px] font-semibold text-text">{{ title }}</DialogTitle>
+				<DialogTitle class="pr-8 text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ title }}</DialogTitle>
 				<DialogDescription v-if="description" class="mt-2 text-secondary">{{ description }}</DialogDescription>
 
 				<slot />
 
 				<DialogClose
 					:aria-label="closeLabel"
-					class="absolute right-4 top-4 flex size-10 items-center justify-center rounded-control text-icon-muted hover:text-text"
+					class="absolute right-4 top-4 flex size-10 items-center justify-center rounded-nav text-secondary hover:bg-surface-subtle hover:text-text"
 				>
 					<X class="size-5" aria-hidden="true" />
 				</DialogClose>

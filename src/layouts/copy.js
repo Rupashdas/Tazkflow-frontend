@@ -1,13 +1,27 @@
 export const layoutCopy = {
+	topBar: {
+		breadcrumb: 'Breadcrumb',
+		settings: 'Settings',
+		search: 'Search or jump to…',
+		searchShort: 'Search',
+	},
+	palette: {
+		title: 'Search or jump to',
+		placeholder: 'Type a page or an action',
+		pages: 'Pages',
+		actions: 'Actions',
+		workspaces: 'Switch workspace',
+		invite: 'Invite people',
+		createWorkspace: 'Create a workspace',
+		empty: 'Nothing matches “{query}”.',
+		hint: '↑ ↓ to move, Enter to open, Esc to close',
+	},
 	settings: {
-		navLabel: 'Settings',
 		myAccount: 'My account',
 		profile: 'Profile',
 		security: 'Email & password',
 		preferences: 'Preferences',
-		myAccountHint: 'Same in every workspace',
 		workspace: 'Workspace',
-		workspaceHint: 'This workspace only',
 		noAccessTitle: 'You don’t have access to this page',
 		noAccessBody: 'Your role in this workspace does not include it. Ask the owner or an admin if you need it.',
 		backHome: 'Back to Home',
@@ -17,6 +31,5 @@ export const layoutCopy = {
 		general: 'General',
 		members: 'Members',
 		roles: 'Roles',
-		jumpTo: 'Settings page',
 	},
 }

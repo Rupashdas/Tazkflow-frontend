@@ -1,9 +1,8 @@
 export const rolesCopy = {
 	list: {
-		overline: 'Workspace',
 		title: 'Roles',
 		subtitle: 'A role is a set of permissions. Everyone in the workspace has exactly one.',
-		admin: 'Admin',
+		admin: 'Can do everything',
 		members: '{count} members',
 		oneMember: '1 member',
 		permissions: '{count} permissions',

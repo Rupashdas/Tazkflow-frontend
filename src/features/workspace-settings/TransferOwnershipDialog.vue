@@ -106,7 +106,7 @@ async function transfer() {
 			<!-- A visible label for sighted people; the search and the select carry their own labels. -->
 			<p class="mb-2 text-[14px] font-semibold text-text" aria-hidden="true">{{ copy.member }}</p>
 			<div class="flex flex-col gap-2.5">
-				<div class="flex h-[50px] items-center gap-2.5 rounded-control border border-border-strong bg-surface px-4">
+				<div class="flex h-11 items-center gap-2.5 rounded-control border border-border-strong bg-surface px-4">
 					<Search class="size-4 shrink-0 text-icon-muted" aria-hidden="true" />
 					<input
 						v-model="search"

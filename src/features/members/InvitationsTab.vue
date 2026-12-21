@@ -2,6 +2,8 @@
 import { computed, ref } from 'vue'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import Button from '@/ui/Button.vue'
+import { Mail } from 'lucide-vue-next'
+import { roleTone } from '@/features/roles/tone'
 import ConfirmDialog from '@/ui/ConfirmDialog.vue'
 import { api, endsSession, errorMessage } from '@/lib/api'
 import { fill } from '@/lib/fill'
@@ -90,56 +92,72 @@ const when = (invitation) =>
 <template>
 	<div>
 		<div v-if="isPending" class="space-y-2">
-			<div v-for="n in 2" :key="n" class="h-[72px] animate-pulse rounded-card bg-surface-subtle" />
+			<div v-for="n in 2" :key="n" class="h-16 animate-pulse rounded-card bg-surface-subtle" />
 		</div>
 
-		<div v-else-if="isError" class="rounded-card border border-border bg-surface p-8 shadow-card">
-			<h2 class="text-[20px] font-semibold text-text">{{ copy.errorTitle }}</h2>
-			<button class="mt-4 text-[15px] font-semibold text-accent-text" @click="refetch()">{{ copy.retry }}</button>
+		<div v-else-if="isError" class="rounded-card border border-border bg-surface p-8">
+			<h2 class="text-[20px] font-extrabold text-text">{{ copy.errorTitle }}</h2>
+			<button class="mt-4 text-[15px] font-bold text-accent-text" @click="refetch()">{{ copy.retry }}</button>
 		</div>
 
-		<p
-			v-else-if="invitations.length === 0"
-			class="rounded-card border border-border bg-surface p-8 text-center text-secondary shadow-card"
-		>
+		<p v-else-if="invitations.length === 0" class="rounded-card bg-surface-raised p-10 text-center text-secondary">
 			{{ copy.empty }}
 		</p>
 
-		<!-- @container: a row breaks into two lines when the list itself is narrow, on a phone or beside two sidebars. -->
-		<ul v-else class="@container divide-y divide-divider rounded-card border border-border bg-surface shadow-card">
+		<!-- @container: a row breaks into two lines when the list itself is narrow. -->
+		<ul v-else class="@container">
 			<li
 				v-for="invitation in invitations"
 				:key="invitation.id"
-				class="flex min-h-[72px] flex-wrap items-center gap-4 px-5 py-3 @max-2xl:gap-y-2"
+				class="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-1 rounded-card px-3.5 py-2 hover:bg-row-hover"
 			>
-				<div class="min-w-0 flex-1 @max-2xl:basis-full">
-					<p class="truncate text-[15px] font-semibold text-text">{{ invitation.email }}</p>
-					<p class="truncate text-[14px] text-muted">{{ copy.invitedBy.replace('{name}', invitation.invited_by.name) }}</p>
+				<div class="flex min-w-0 flex-1 items-center gap-3.5 @max-2xl:basis-full">
+					<span class="flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-border-strong text-muted">
+						<Mail class="size-[17px]" aria-hidden="true" />
+					</span>
+					<span class="min-w-0">
+						<span class="block truncate text-[15px] font-bold text-text">{{ invitation.email }}</span>
+						<span class="block truncate text-[13px] text-muted">{{ copy.invitedBy.replace('{name}', invitation.invited_by.name) }}</span>
+					</span>
 				</div>
 
-				<span class="w-[180px] shrink-0 truncate text-[15px] text-secondary @max-2xl:w-auto">{{ invitation.role?.label }}</span>
-
-				<span class="w-[120px] shrink-0 @max-2xl:w-auto">
+				<span class="w-[136px] shrink-0 @max-2xl:ml-[54px] @max-2xl:w-auto">
 					<span
-						class="rounded-chip px-2 py-1 text-[14px] font-medium"
-						:class="invitation.status === 'expired' ? 'bg-warning-soft text-warning-text' : 'bg-accent-soft text-accent-soft-text'"
+						v-if="invitation.role"
+						class="inline-flex h-8 max-w-full items-center rounded-chip px-3 text-[13px] font-extrabold"
+						:class="[roleTone(invitation.role).bg, roleTone(invitation.role).fg]"
 					>
-						{{ invitation.status === 'expired' ? copy.expired : copy.pending }}
+						<span class="truncate">{{ invitation.role.label }}</span>
 					</span>
 				</span>
 
-				<span class="w-[150px] shrink-0 text-[14px] text-muted @max-2xl:hidden">{{ when(invitation) }}</span>
+				<!-- The word says the state; colour only backs it up. -->
+				<span class="w-[160px] shrink-0 @max-2xl:w-auto">
+					<span
+						class="block text-[13px] font-bold"
+						:class="invitation.status === 'expired' ? 'text-danger-text' : 'text-secondary'"
+					>
+						{{ invitation.status === 'expired' ? copy.expired : copy.pending }}
+					</span>
+					<span class="block text-[13px] text-muted">{{ when(invitation) }}</span>
+				</span>
 
-				<div class="flex w-[200px] shrink-0 justify-end gap-1 @max-2xl:w-auto @max-2xl:flex-1">
+				<div class="flex shrink-0 justify-end gap-1 @max-2xl:flex-1">
 					<Button
 						v-if="can('members.invite')"
-						variant="ghost"
+						variant="secondary"
+						class="!h-9 !px-3.5 !text-[14px]"
 						:loading="resending && resendingOne?.id === invitation.id"
 						@click="resend(invitation)"
 					>
 						{{ copy.resend }}
 					</Button>
-					<Button v-if="can('members.invite') && grantable(invitation.role)" variant="ghost" @click="askCancel(invitation)">
+					<Button
+						v-if="can('members.invite') && grantable(invitation.role)"
+						variant="ghost"
+						class="!h-9 !px-3.5 !text-[14px] !text-danger-text hover:!bg-danger-soft"
+						@click="askCancel(invitation)"
+					>
 						{{ copy.cancel }}
 					</Button>
 				</div>

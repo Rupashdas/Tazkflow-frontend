@@ -1,4 +1,5 @@
 <script setup>
+import { roleTone } from './tone'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQueryClient } from '@tanstack/vue-query'
@@ -22,6 +23,7 @@ const workspace = useWorkspaceStore()
 const id = computed(() => route.params.role)
 const { data: role, isPending, isError, error, refetch } = useRole(id)
 const { data: modules } = useCapabilities()
+const tone = computed(() => roleTone(role.value))
 
 const members = computed(() =>
 	role.value?.members_count === 1 ? copy.oneMember : fill(copy.members, { count: role.value?.members_count ?? 0 }),
@@ -169,7 +171,7 @@ async function destroy() {
 		</div>
 
 		<div v-else-if="isError" class="mt-6 rounded-card border border-border bg-surface p-8 shadow-card">
-			<h2 class="text-[20px] font-semibold text-text">
+			<h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">
 				{{ error?.response?.status === 404 ? copy.notFound : copy.errorTitle }}
 			</h2>
 			<button v-if="error?.response?.status !== 404" class="mt-4 text-[15px] font-semibold text-accent-text" @click="refetch()">
@@ -178,8 +180,8 @@ async function destroy() {
 		</div>
 
 		<template v-else>
-			<p class="mt-6 text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">{{ copy.overline }}</p>
-			<h1 class="mt-2.5 text-[28px] font-bold tracking-[-0.02em] text-text">{{ role.label }}</h1>
+			<span class="mt-6 inline-flex h-8 items-center rounded-chip px-3 text-[13px] font-extrabold" :class="[tone.bg, tone.fg]">{{ copy.overline }}</span>
+			<h1 class="mt-3 text-[40px] leading-[1.05] font-extrabold tracking-[-0.035em] text-text max-md:text-[30px]">{{ role.label }}</h1>
 			<p class="mt-2 text-secondary">{{ members }}</p>
 
 			<p v-if="role.is_admin" class="mt-6 rounded-control bg-accent-soft px-4 py-3 text-[14px] text-accent-soft-text">
@@ -202,10 +204,10 @@ async function destroy() {
 			</form>
 
 			<section :class="editable ? 'mt-6' : 'mt-8'" class="rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5">
-				<h2 ref="permissionsHeading" tabindex="-1" class="text-[20px] font-semibold text-text">{{ copy.permissions }}</h2>
+				<h2 ref="permissionsHeading" tabindex="-1" class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.permissions }}</h2>
 
 				<fieldset v-for="group in modules ?? []" :key="group.module" class="mt-6">
-					<legend class="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">
+					<legend class="text-[13px] font-bold text-muted">
 						{{ copy.modules[group.module] ?? group.module }}
 					</legend>
 					<label

@@ -1,10 +1,13 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui'
-import { UserPlus } from 'lucide-vue-next'
+import { Check, UserPlus } from 'lucide-vue-next'
 import Button from '@/ui/Button.vue'
+import { fill } from '@/lib/fill'
 import { useCan } from '@/features/workspaces/useCan'
+import { useRoles } from '@/features/roles/queries'
+import { roleTone } from '@/features/roles/tone'
 import MembersTab from './MembersTab.vue'
 import InvitationsTab from './InvitationsTab.vue'
 import InviteDialog from './InviteDialog.vue'
@@ -17,6 +20,7 @@ const route = useRoute()
 const router = useRouter()
 const { data: invitations } = useInvitations()
 const { can } = useCan()
+const { data: roles } = useRoles()
 const inviteOpen = ref(false)
 
 // The open tab lives in the URL, so a reload or a shared link keeps it.
@@ -25,32 +29,87 @@ const tab = computed({
 	set: (value) => router.replace({ query: { ...route.query, tab: value === 'members' ? undefined : value } }),
 })
 
+// Ctrl K's "Invite people" opens this page with ?invite=1.
+watch(
+	() => route.query.invite,
+	(invite) => {
+		if (!invite) return
+		if (can('members.invite')) inviteOpen.value = true
+		router.replace({ query: { ...route.query, invite: undefined } })
+	},
+	{ immediate: true },
+)
+
+// A role block filters the list by that role; pressing it again clears the filter.
+const activeRole = computed(() => route.query.role ?? null)
+const tiles = computed(() =>
+	(roles.value ?? []).map((role) => ({
+		...role,
+		tone: roleTone(role),
+		pressed: activeRole.value === String(role.id),
+		hint: role.is_admin ? copy.canDoEverything : fill(copy.permissions, { count: role.capabilities.length }),
+	})),
+)
+
+function pickRole(role) {
+	const id = String(role.id)
+	router.replace({ query: { ...route.query, tab: undefined, member: undefined, role: activeRole.value === id ? undefined : id } })
+}
+
 const tabClass =
-	'-mb-px flex h-12 items-center gap-2 border-b-2 border-transparent px-1 text-[15px] text-secondary hover:text-text data-[state=active]:border-accent data-[state=active]:font-semibold data-[state=active]:text-text'
+	'flex h-9 items-center gap-2 rounded-[9px] px-3.5 text-[14px] font-bold text-secondary hover:text-text data-[state=active]:bg-surface data-[state=active]:text-text data-[state=active]:shadow-[0_1px_2px_rgb(16_25_53/0.12)]'
 </script>
 
 <template>
 	<div>
-		<div class="flex items-start justify-between gap-4 @max-xl:flex-col">
+		<div class="flex items-end justify-between gap-5 @max-xl:flex-col @max-xl:items-start">
 			<div>
-				<p class="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">{{ copy.overline }}</p>
-				<h1 class="mt-2.5 text-[28px] font-bold tracking-[-0.02em] text-text">{{ copy.title }}</h1>
+				<h1 class="text-[40px] leading-[1.05] font-extrabold tracking-[-0.035em] text-text max-md:text-[30px]">
+					{{ copy.title }}
+				</h1>
 				<p class="mt-2 text-secondary">{{ copy.subtitle }}</p>
 			</div>
 			<Button v-if="can('members.invite')" @click="inviteOpen = true">
-				<UserPlus class="size-4" aria-hidden="true" />
+				<UserPlus class="size-[18px]" aria-hidden="true" />
 				{{ inviteCopy.open }}
 			</Button>
 		</div>
 
-		<TabsRoot v-model="tab" class="mt-8">
-			<TabsList class="mb-6 flex gap-7 border-b border-border">
+		<div
+			v-if="tiles.length"
+			class="mt-7 grid grid-cols-[repeat(auto-fit,minmax(min(140px,100%),1fr))] gap-3"
+			role="group"
+			:aria-label="copy.filterByRole"
+		>
+			<button
+				v-for="tile in tiles"
+				:key="tile.id"
+				type="button"
+				:aria-pressed="tile.pressed"
+				class="relative rounded-card p-4 pb-3.5 text-left transition-[filter] hover:brightness-[0.97]"
+				:class="[tile.tone.bg, tile.tone.fg, tile.pressed ? `ring-2 ring-inset ${tile.tone.ring}` : '']"
+				@click="pickRole(tile)"
+			>
+				<span class="block text-[32px] leading-none font-extrabold tracking-[-0.03em]">{{ tile.members_count }}</span>
+				<span class="mt-2 block truncate font-extrabold">{{ tile.label }}</span>
+				<span class="block truncate text-[13px] font-medium">{{ tile.hint }}</span>
+				<span
+					v-if="tile.pressed"
+					class="absolute top-3 right-3 flex size-[22px] items-center justify-center rounded-full text-surface"
+					:class="tile.tone.solid"
+					aria-hidden="true"
+				>
+					<Check class="size-3.5" stroke-width="3" />
+				</span>
+			</button>
+		</div>
+
+		<TabsRoot v-model="tab" class="mt-7">
+			<TabsList class="mb-4 inline-flex rounded-control bg-surface-subtle p-1">
 				<TabsTrigger value="members" :class="tabClass">{{ copy.membersTab }}</TabsTrigger>
 				<TabsTrigger value="invitations" :class="tabClass">
 					{{ copy.invitationsTab }}
-					<span v-if="invitations?.length" class="rounded-chip bg-surface-subtle px-2 text-[14px] font-semibold text-secondary">
-						{{ invitations.length }}
-					</span>
+					<span v-if="invitations?.length" class="text-muted">{{ invitations.length }}</span>
 				</TabsTrigger>
 			</TabsList>
 

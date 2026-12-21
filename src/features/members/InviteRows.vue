@@ -23,7 +23,7 @@ defineProps({
 					:placeholder="copy.emailPlaceholder"
 					:aria-label="copy.emailLabel"
 					autocomplete="off"
-					class="h-[50px] min-w-0 flex-1 rounded-control border bg-surface px-4 text-[16px] text-text placeholder:text-muted max-md:basis-full"
+					class="h-11 min-w-0 flex-1 rounded-control border bg-surface px-4 text-[16px] text-text placeholder:text-muted max-md:basis-full"
 					:class="row.error ? 'border-danger' : 'border-border-strong'"
 					:aria-invalid="row.error ? 'true' : undefined"
 					@paste="form.onPaste($event, index)"

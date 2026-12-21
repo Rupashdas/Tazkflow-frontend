@@ -127,12 +127,12 @@ async function signOut() {
 		<p v-if="loading" class="text-muted">{{ copy.loading }}</p>
 
 		<template v-else-if="invalid">
-			<h1 class="text-[28px] font-bold tracking-[-0.02em] text-text">{{ copy.invalidTitle }}</h1>
+			<h1 class="text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] text-text">{{ copy.invalidTitle }}</h1>
 			<p class="mt-2 text-secondary">{{ invalid }}</p>
 		</template>
 
 		<template v-else-if="loadFailed">
-			<h1 class="text-[28px] font-bold tracking-[-0.02em] text-text">{{ copy.loadFailedTitle }}</h1>
+			<h1 class="text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] text-text">{{ copy.loadFailedTitle }}</h1>
 			<p class="mt-2 text-secondary">{{ copy.loadFailedBody }}</p>
 			<div class="mt-8">
 				<Button @click="load">{{ copy.retry }}</Button>
@@ -140,7 +140,7 @@ async function signOut() {
 		</template>
 
 		<template v-else>
-			<h1 class="text-[28px] font-bold leading-tight tracking-[-0.02em] text-text">{{ title }}</h1>
+			<h1 class="text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] text-text">{{ title }}</h1>
 			<p class="mt-2 text-secondary">{{ invitedBy }}</p>
 
 			<p v-if="formError" class="mt-6 rounded-control bg-danger-soft px-4 py-3 text-[14px] text-danger-text" role="alert">
@@ -149,7 +149,7 @@ async function signOut() {
 
 			<!-- No account yet: make one and join in the same step. -->
 			<form v-if="mode === 'create'" class="mt-8 flex flex-col gap-[22px]" @submit.prevent="accept">
-				<h2 class="text-[20px] font-semibold text-text">{{ copy.createTitle }}</h2>
+				<h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.createTitle }}</h2>
 				<TextField v-model="name" :label="copy.name" autocomplete="name" :error="errors.name" />
 				<TextField
 					v-model="password"
@@ -165,7 +165,7 @@ async function signOut() {
 
 			<!-- Signed in with the invited address: one button. -->
 			<div v-else-if="mode === 'join'" class="mt-8">
-				<h2 class="text-[20px] font-semibold text-text">{{ copy.joinTitle }}</h2>
+				<h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.joinTitle }}</h2>
 				<div class="mt-5">
 					<Button :loading="working" @click="join">{{ copy.join }}</Button>
 				</div>
@@ -173,7 +173,7 @@ async function signOut() {
 
 			<!-- Signed in with the invited address, not confirmed yet. ?next brings them back here. -->
 			<div v-else-if="mode === 'confirmFirst'" class="mt-8">
-				<h2 class="text-[20px] font-semibold text-text">{{ copy.confirmFirstTitle }}</h2>
+				<h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.confirmFirstTitle }}</h2>
 				<p class="mt-2 text-secondary">{{ fill(copy.confirmFirstBody, { email: auth.user.email }) }}</p>
 				<div class="mt-5">
 					<Button @click="router.push({ path: '/verify-email', query: { next: route.fullPath } })">
@@ -184,7 +184,7 @@ async function signOut() {
 
 			<!-- Has an account but is not signed in. Login's ?next brings them back. -->
 			<div v-else-if="mode === 'signIn'" class="mt-8">
-				<h2 class="text-[20px] font-semibold text-text">{{ copy.haveAccountTitle }}</h2>
+				<h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.haveAccountTitle }}</h2>
 				<p class="mt-2 text-secondary">{{ fill(copy.haveAccountBody, { email: invitation.email }) }}</p>
 				<div class="mt-5">
 					<Button @click="router.push({ path: '/login', query: { next: route.fullPath } })">{{ copy.signIn }}</Button>
@@ -193,7 +193,7 @@ async function signOut() {
 
 			<!-- Signed in as someone else. The API refuses this, so we say why first. -->
 			<div v-else class="mt-8">
-				<h2 class="text-[20px] font-semibold text-text">{{ copy.wrongAccountTitle }}</h2>
+				<h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.wrongAccountTitle }}</h2>
 				<p class="mt-2 text-secondary">
 					{{ fill(copy.wrongAccountBody, { email: invitation.email, current: auth.user?.email }) }}
 				</p>
