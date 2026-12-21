@@ -55,13 +55,16 @@ async function send() {
 			{{ form.formError }}
 		</p>
 
-		<div class="mt-6">
-			<InviteRows :form="form" :role-options="roleOptions" />
-		</div>
+		<!-- A form, so Enter in an address sends. novalidate: the rows show their own errors. -->
+		<form novalidate @submit.prevent="send">
+			<div class="mt-6">
+				<InviteRows :form="form" :role-options="roleOptions" />
+			</div>
 
-		<div class="mt-7 flex justify-end gap-3 border-t border-divider pt-6">
-			<Button variant="secondary" @click="open = false">{{ copy.cancel }}</Button>
-			<Button :loading="form.sending" :disabled="form.filled.length === 0" @click="send">{{ submitLabel }}</Button>
-		</div>
+			<div class="mt-7 flex justify-end gap-3 border-t border-divider pt-6">
+				<Button variant="secondary" @click="open = false">{{ copy.cancel }}</Button>
+				<Button type="submit" :loading="form.sending" :disabled="form.filled.length === 0">{{ submitLabel }}</Button>
+			</div>
+		</form>
 	</Dialog>
 </template>

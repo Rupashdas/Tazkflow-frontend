@@ -58,13 +58,16 @@ async function send() {
 			{{ rolesProblem || form.formError }}
 		</p>
 
-		<div class="mt-7">
-			<InviteRows :form="form" :role-options="roleOptions" />
-		</div>
+		<!-- A form, so Enter in an address sends. novalidate: the rows show their own errors. -->
+		<form novalidate @submit.prevent="send">
+			<div class="mt-7">
+				<InviteRows :form="form" :role-options="roleOptions" />
+			</div>
 
-		<div class="mt-8 flex items-center justify-between gap-3.5 border-t border-divider pt-6.5">
-			<Button variant="ghost" @click="finish">{{ copy.later }}</Button>
-			<Button :loading="form.sending" :disabled="form.filled.length === 0 || !rolesReady" @click="send">{{ submitLabel }}</Button>
-		</div>
+			<div class="mt-8 flex items-center justify-between gap-3.5 border-t border-divider pt-6.5">
+				<Button variant="ghost" @click="finish">{{ copy.later }}</Button>
+				<Button type="submit" :loading="form.sending" :disabled="form.filled.length === 0 || !rolesReady">{{ submitLabel }}</Button>
+			</div>
+		</form>
 	</WizardLayout>
 </template>
