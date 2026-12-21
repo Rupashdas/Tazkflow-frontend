@@ -53,7 +53,13 @@ const cancelOpen = computed({
 function askCancel(invitation) {
 	cancelError.value = ''
 	cancelling.value = invitation
+	cancelled = false
 }
+
+// Once the invitation is cancelled its row, and the button the dialog came from,
+// goes away. Focus then goes to the Pending invitations tab instead of the page.
+let cancelled = false
+const cancelReturnFocus = () => (cancelled ? document.querySelector('[role="tab"][aria-selected="true"]') : null)
 
 /** Whether the dialog still asks about this invitation. */
 const asksAbout = (invitation) => cancelling.value?.id === invitation.id
@@ -62,7 +68,10 @@ const { mutate: cancelInvitation, isPending: cancellingNow } = useMutation({
 	mutationFn: (invitation) => api.delete(`/api/invitations/${invitation.id}`),
 	onSuccess: (_, invitation) => {
 		toast(fill(copy.cancelled, { email: invitation.email }))
-		if (asksAbout(invitation)) cancelling.value = null
+		if (asksAbout(invitation)) {
+			cancelled = true
+			cancelling.value = null
+		}
 	},
 	onError: (error, invitation) => {
 		// Shown in the dialog, which is still open, next to the button they pressed.
@@ -146,6 +155,7 @@ const when = (invitation) =>
 			:close-label="copy.close"
 			:loading="cancellingNow"
 			:error="cancelError"
+			:return-focus="cancelReturnFocus"
 			@confirm="cancelInvitation(cancelling)"
 		/>
 	</div>
