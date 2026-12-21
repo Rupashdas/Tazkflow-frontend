@@ -9,6 +9,9 @@ export const workspaceCopy = {
 		accountSettings: 'Account settings',
 		workspaceSettings: 'Workspace settings',
 		signOut: 'Sign out',
+		openMenu: 'Open menu',
+		closeMenu: 'Close menu',
+		menu: 'Menu',
 	},
 	switcher: {
 		label: 'Switch workspace',
