@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQueryClient } from '@tanstack/vue-query'
 import { ArrowLeft } from 'lucide-vue-next'
@@ -88,6 +88,18 @@ const dirty = computed(() => {
 	return saved.length !== selected.value.length || saved.some((name) => !selected.value.includes(name))
 })
 
+// Save and Discard leave with the change; a keyboard user would drop to the
+// top of the page. Put them back at the start of the permissions instead.
+const permissionsHeading = ref(null)
+function backToPermissions() {
+	nextTick(() => permissionsHeading.value?.focus())
+}
+
+function discard() {
+	selected.value = [...role.value.capabilities]
+	backToPermissions()
+}
+
 function toggle(name, on) {
 	selected.value = on ? [...selected.value, name] : selected.value.filter((item) => item !== name)
 }
@@ -100,6 +112,7 @@ async function savePermissions() {
 		// If this is the person's own role, what they may do just changed.
 		queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug], exact: true })
 		toast(copy.permissionsSaved)
+		backToPermissions()
 	} catch (e) {
 		if (!endsSession(e)) toast(errorMessage(e, copy.permissionsFailed), 'error')
 	} finally {
@@ -189,7 +202,7 @@ async function destroy() {
 			</form>
 
 			<section :class="editable ? 'mt-6' : 'mt-8'" class="rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5">
-				<h2 class="text-[20px] font-semibold text-text">{{ copy.permissions }}</h2>
+				<h2 ref="permissionsHeading" tabindex="-1" class="text-[20px] font-semibold text-text">{{ copy.permissions }}</h2>
 
 				<fieldset v-for="group in modules ?? []" :key="group.module" class="mt-6">
 					<legend class="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">
@@ -217,7 +230,7 @@ async function destroy() {
 				</fieldset>
 
 				<div v-if="capabilitiesEditable && dirty" class="mt-7 flex justify-end gap-3 border-t border-divider pt-6">
-					<Button variant="secondary" @click="selected = [...role.capabilities]">{{ copy.discard }}</Button>
+					<Button variant="secondary" @click="discard">{{ copy.discard }}</Button>
 					<Button :loading="savingPermissions" @click="savePermissions">{{ copy.savePermissions }}</Button>
 				</div>
 			</section>
