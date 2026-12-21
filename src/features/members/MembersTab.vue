@@ -145,7 +145,15 @@ const removeOpen = computed({
 function askRemove(member) {
 	removeError.value = ''
 	removing.value = member
+	askedId = member.id
 }
+
+// The dialog opens from a menu item that is gone by the time it closes. Focus goes
+// back to that member's ⋯ button, or to the search box once the member is removed.
+let askedId = null
+const searchInput = ref(null)
+const removeReturnFocus = () =>
+	(askedId !== null && document.querySelector(`[data-actions-for="${askedId}"]`)) || searchInput.value
 
 /** Whether the dialog still asks about this member. */
 const asksAbout = (member) => removing.value?.id === member.id
@@ -154,7 +162,10 @@ const { mutate: remove, isPending: removingNow } = useMutation({
 	mutationFn: (member) => api.delete(`/api/members/${member.id}`),
 	onSuccess: (_, member) => {
 		toast(fill(copy.removed, { name: member.name }))
-		if (asksAbout(member)) removing.value = null
+		if (asksAbout(member)) {
+			askedId = null // the row is about to go
+			removing.value = null
+		}
 	},
 	onError: (error, member) => {
 		// Shown in the dialog, which is still open, next to the button they pressed.
@@ -174,6 +185,7 @@ const { mutate: remove, isPending: removingNow } = useMutation({
 				<span class="sr-only">{{ copy.search }}</span>
 				<Search class="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-icon-muted" aria-hidden="true" />
 				<input
+					ref="searchInput"
 					v-model="search"
 					type="search"
 					:placeholder="copy.search"
@@ -277,6 +289,7 @@ const { mutate: remove, isPending: removingNow } = useMutation({
 					<DropdownMenuRoot v-if="manageable(member)">
 						<DropdownMenuTrigger
 							:aria-label="fill(copy.actions, { name: member.name })"
+							:data-actions-for="member.id"
 							class="flex size-10 items-center justify-center rounded-control text-icon-muted hover:bg-surface-subtle hover:text-text"
 						>
 							<MoreHorizontal class="size-5" aria-hidden="true" />
@@ -319,6 +332,7 @@ const { mutate: remove, isPending: removingNow } = useMutation({
 			:close-label="copy.close"
 			:loading="removingNow"
 			:error="removeError"
+			:return-focus="removeReturnFocus"
 			@confirm="remove(removing)"
 		/>
 	</div>

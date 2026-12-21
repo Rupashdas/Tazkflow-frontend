@@ -13,13 +13,14 @@ defineProps({
 	closeLabel: { type: String, required: true },
 	loading: { type: Boolean, default: false },
 	error: { type: String, default: '' },
+	returnFocus: { type: Function, default: null }, // see Dialog
 })
 
 defineEmits(['confirm'])
 </script>
 
 <template>
-	<Dialog v-model:open="open" :title="title" :close-label="closeLabel">
+	<Dialog v-model:open="open" :title="title" :close-label="closeLabel" :return-focus="returnFocus">
 		<p class="mt-2 text-secondary">{{ body }}</p>
 
 		<p v-if="error" class="mt-5 rounded-control bg-danger-soft px-4 py-3 text-[14px] text-danger-text" role="alert">
