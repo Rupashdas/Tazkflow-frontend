@@ -13,7 +13,6 @@ import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import { workspaceCopy } from '@/features/workspaces/copy'
 import WorkspaceSwitcher from '@/features/workspaces/WorkspaceSwitcher.vue'
 import Avatar from '@/ui/Avatar.vue'
-import Toaster from '@/ui/Toaster.vue'
 
 const copy = workspaceCopy.shell
 const auth = useAuthStore()
@@ -89,6 +88,5 @@ async function signOut() {
 			<RouterView />
 		</main>
 
-		<Toaster />
 	</div>
 </template>

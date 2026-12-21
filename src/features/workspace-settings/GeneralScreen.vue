@@ -3,10 +3,12 @@ import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQueryClient } from '@tanstack/vue-query'
 import Button from '@/ui/Button.vue'
+import ConfirmDialog from '@/ui/ConfirmDialog.vue'
 import TextField from '@/ui/TextField.vue'
 import { api, endsSession, errorMessage, fieldErrors } from '@/lib/api'
 import { fill } from '@/lib/fill'
 import { toast } from '@/lib/toast'
+import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import { useCan } from '@/features/workspaces/useCan'
 import { useCurrentWorkspace } from '@/features/workspaces/queries'
 import { slugChars, trimDashes } from '@/features/workspaces/slug'
@@ -15,7 +17,8 @@ import { generalCopy } from './copy'
 const copy = generalCopy.screen
 const { data: workspace, isPending, isError, refetch } = useCurrentWorkspace()
 const queryClient = useQueryClient()
-const { can } = useCan()
+const { can, isOwner } = useCan()
+const store = useWorkspaceStore()
 const route = useRoute()
 const router = useRouter()
 
@@ -95,6 +98,34 @@ async function saveSlug() {
 		savingSlug.value = false
 	}
 }
+
+const leaveOpen = ref(false)
+const leaveError = ref('')
+const leaving = ref(false)
+
+async function leave() {
+	const { name, slug: old } = workspace.value
+	leaving.value = true
+	leaveError.value = ''
+
+	try {
+		await api.post('/api/workspace/leave')
+	} catch (error) {
+		leaving.value = false
+		if (!endsSession(error)) leaveError.value = errorMessage(error, copy.leaveFailed)
+		return
+	}
+
+	// Forget it everywhere before moving, so nothing asks for it again.
+	queryClient.removeQueries({ queryKey: ['workspace', old] })
+	queryClient.setQueryData(['workspaces'], (list) => list?.filter((item) => item.slug !== old))
+	queryClient.invalidateQueries({ queryKey: ['workspaces'] })
+	store.clear()
+
+	toast(fill(copy.left, { name }))
+	// The landing page opens another workspace, or the wizard when none is left.
+	await router.replace('/')
+}
 </script>
 
 <template>
@@ -171,6 +202,31 @@ async function saveSlug() {
 					{{ slugError || copy.urlHint }}
 				</p>
 			</form>
+
+			<section v-if="!isOwner" class="mt-10">
+				<h2 class="text-[13px] font-semibold uppercase tracking-[0.08em] text-danger-text">{{ copy.dangerTitle }}</h2>
+				<div class="mt-3 divide-y divide-divider rounded-card border border-danger/40 bg-surface shadow-card">
+					<div v-if="!isOwner" class="flex items-center justify-between gap-6 p-6 max-md:flex-col max-md:items-start">
+						<div>
+							<p class="text-[15px] font-semibold text-text">{{ copy.leaveTitle }}</p>
+							<p class="mt-1 text-[14px] text-muted">{{ copy.leaveBody }}</p>
+						</div>
+						<Button variant="secondary" @click="leaveError = ''; leaveOpen = true">{{ copy.leave }}</Button>
+					</div>
+				</div>
+			</section>
+
+			<ConfirmDialog
+				v-model:open="leaveOpen"
+				:title="fill(copy.leaveConfirmTitle, { name: workspace.name })"
+				:body="fill(copy.leaveConfirmBody, { name: workspace.name })"
+				:confirm-label="copy.leaveConfirm"
+				:cancel-label="copy.cancel"
+				:close-label="copy.close"
+				:loading="leaving"
+				:error="leaveError"
+				@confirm="leave"
+			/>
 		</template>
 	</div>
 </template>
