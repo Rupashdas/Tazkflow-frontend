@@ -58,6 +58,6 @@ const tabClass =
 			<TabsContent value="invitations"><InvitationsTab /></TabsContent>
 		</TabsRoot>
 
-		<InviteDialog v-model:open="inviteOpen" />
+		<InviteDialog v-model:open="inviteOpen" @sent="tab = 'invitations'" />
 	</div>
 </template>

@@ -91,5 +91,7 @@ export const membersCopy = {
 		description: 'Each person gets an email with a link to join.',
 		cancel: 'Cancel',
 		close: 'Close',
+		sentOne: 'Invitation sent.',
+		sentMany: '{count} invitations sent.',
 	},
 }

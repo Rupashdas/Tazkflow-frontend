@@ -1,9 +1,12 @@
 <script setup>
 import { computed, reactive, watch } from 'vue'
+import { useQueryClient } from '@tanstack/vue-query'
 import Button from '@/ui/Button.vue'
 import Dialog from '@/ui/Dialog.vue'
 import { useGrantableRoles } from '@/features/roles/useGrantableRoles'
 import { fill } from '@/lib/fill'
+import { toast } from '@/lib/toast'
+import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import { useInviteForm } from './useInviteForm'
 import InviteRows from './InviteRows.vue'
 import { membersCopy } from './copy'
@@ -11,6 +14,9 @@ import { membersCopy } from './copy'
 const copy = membersCopy.inviteDialog
 const rowsCopy = membersCopy.inviteRows
 const open = defineModel('open', { type: Boolean, default: false })
+const emit = defineEmits(['sent'])
+const queryClient = useQueryClient()
+const workspace = useWorkspaceStore()
 
 // Only roles the API will let this person invite with.
 const { grantableRoles } = useGrantableRoles()
@@ -30,7 +36,16 @@ watch(open, (isOpen) => {
 })
 
 async function send() {
-	await form.send()
+	const count = form.filled.length
+	const allSent = await form.send()
+
+	// Some rows may have gone out even when others failed, so refresh either way.
+	queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'invitations'] })
+	if (!allSent) return
+
+	open.value = false
+	toast(count === 1 ? copy.sentOne : fill(copy.sentMany, { count }))
+	emit('sent')
 }
 </script>
 
