@@ -108,7 +108,12 @@ export const router = createRouter({
 					path: 'settings',
 					component: () => import('@/layouts/SettingsLayout.vue'),
 					children: [
-						{ path: '', redirect: (to) => ({ name: 'settings-members', params: to.params }) },
+						{ path: '', redirect: (to) => ({ name: 'settings-general', params: to.params }) },
+						{
+							path: 'general',
+							name: 'settings-general',
+							component: () => import('@/features/workspace-settings/GeneralScreen.vue'),
+						},
 						{
 							path: 'members',
 							name: 'settings-members',

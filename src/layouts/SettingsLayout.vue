@@ -37,7 +37,10 @@ const groups = computed(() =>
 		{
 			label: workspaceName.value,
 			hint: copy.workspaceHint,
-			items: [{ to: `/${workspace.slug}/settings/members`, label: copy.members, capability: 'members.view' }],
+			items: [
+				{ to: `/${workspace.slug}/settings/general`, label: copy.general },
+				{ to: `/${workspace.slug}/settings/members`, label: copy.members, capability: 'members.view' },
+			],
 		},
 	]
 		.map((group) => ({ ...group, items: group.items.filter((item) => !item.capability || can(item.capability)) }))

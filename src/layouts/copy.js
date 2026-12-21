@@ -14,6 +14,7 @@ export const layoutCopy = {
 		loadFailedTitle: 'We could not load this workspace',
 		loadFailedBody: 'Check your connection and try again.',
 		retry: 'Try again',
+		general: 'General',
 		members: 'Members',
 	},
 }
