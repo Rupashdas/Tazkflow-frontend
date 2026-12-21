@@ -1,9 +1,10 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useQueryClient } from '@tanstack/vue-query'
 import { ArrowLeft } from 'lucide-vue-next'
 import Button from '@/ui/Button.vue'
+import ConfirmDialog from '@/ui/ConfirmDialog.vue'
 import TextField from '@/ui/TextField.vue'
 import { api, endsSession, errorMessage, fieldErrors } from '@/lib/api'
 import { fill } from '@/lib/fill'
@@ -105,6 +106,38 @@ async function savePermissions() {
 		savingPermissions.value = false
 	}
 }
+
+const router = useRouter()
+const deleteOpen = ref(false)
+const deleteError = ref('')
+const deleting = ref(false)
+
+function askDelete() {
+	deleteError.value = ''
+	deleteOpen.value = true
+}
+
+async function destroy() {
+	const { id, label: deletedLabel } = role.value
+	deleting.value = true
+	deleteError.value = ''
+
+	try {
+		await api.delete(`/api/roles/${id}`)
+	} catch (e) {
+		deleting.value = false
+		// 422 "held by 3 members…" — the server's sentence is the clearest one.
+		if (!endsSession(e)) deleteError.value = errorMessage(e, copy.deleteFailed)
+		return
+	}
+
+	deleting.value = false
+	deleteOpen.value = false
+	toast(fill(copy.deleted, { label: deletedLabel }))
+	await router.replace(`/${workspace.slug}/settings/roles`)
+	queryClient.removeQueries({ queryKey: ['workspace', workspace.slug, 'roles', String(id)] })
+	queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'roles'], exact: true })
+}
 </script>
 
 <template>
@@ -188,6 +221,22 @@ async function savePermissions() {
 					<Button :loading="savingPermissions" @click="savePermissions">{{ copy.savePermissions }}</Button>
 				</div>
 			</section>
+
+			<div v-if="editable && !role.is_admin" class="mt-8">
+				<Button variant="secondary" @click="askDelete">{{ copy.delete }}</Button>
+			</div>
+
+			<ConfirmDialog
+				v-model:open="deleteOpen"
+				:title="fill(copy.deleteTitle, { label: role.label })"
+				:body="copy.deleteBody"
+				:confirm-label="copy.deleteConfirm"
+				:cancel-label="copy.cancel"
+				:close-label="copy.close"
+				:loading="deleting"
+				:error="deleteError"
+				@confirm="destroy"
+			/>
 		</template>
 	</div>
 </template>
