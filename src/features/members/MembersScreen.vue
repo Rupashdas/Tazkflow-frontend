@@ -31,7 +31,7 @@ const tabClass =
 
 <template>
 	<div>
-		<div class="flex items-start justify-between gap-4 max-md:flex-col">
+		<div class="flex items-start justify-between gap-4 @max-xl:flex-col">
 			<div>
 				<p class="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">{{ copy.overline }}</p>
 				<h1 class="mt-2.5 text-[28px] font-bold tracking-[-0.02em] text-text">{{ copy.title }}</h1>

@@ -17,5 +17,6 @@ export const layoutCopy = {
 		general: 'General',
 		members: 'Members',
 		roles: 'Roles',
+		jumpTo: 'Settings page',
 	},
 }

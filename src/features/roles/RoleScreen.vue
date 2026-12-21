@@ -178,7 +178,7 @@ async function destroy() {
 				class="mt-8 rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5"
 				@submit.prevent="saveLabel"
 			>
-				<div class="flex items-end gap-3 max-md:flex-col max-md:items-stretch">
+				<div class="flex items-end gap-3 @max-xl:flex-col @max-xl:items-stretch">
 					<div class="flex-1">
 						<TextField v-model="label" :label="copy.name" autocomplete="off" :error="labelError" />
 					</div>

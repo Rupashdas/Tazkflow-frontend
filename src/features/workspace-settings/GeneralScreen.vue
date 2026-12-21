@@ -147,13 +147,13 @@ async function leave() {
 		<template v-else>
 			<section class="mt-8 rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5">
 				<h2 class="text-[20px] font-semibold text-text">{{ copy.detailsTitle }}</h2>
-				<dl class="mt-5 grid grid-cols-[140px_1fr] gap-x-6 gap-y-4 text-[15px] max-md:grid-cols-1 max-md:gap-y-1">
+				<dl class="mt-5 grid grid-cols-[140px_1fr] gap-x-6 gap-y-4 text-[15px] @max-xl:grid-cols-1 @max-xl:gap-y-1">
 					<dt class="text-muted">{{ copy.name }}</dt>
-					<dd class="text-text max-md:mb-3">{{ workspace.name }}</dd>
+					<dd class="text-text @max-xl:mb-3">{{ workspace.name }}</dd>
 					<dt class="text-muted">{{ copy.url }}</dt>
-					<dd class="text-text max-md:mb-3">tazkflow.app/{{ workspace.slug }}</dd>
+					<dd class="text-text @max-xl:mb-3">tazkflow.app/{{ workspace.slug }}</dd>
 					<dt class="text-muted">{{ copy.owner }}</dt>
-					<dd class="text-text max-md:mb-3">{{ workspace.owner.name }}</dd>
+					<dd class="text-text @max-xl:mb-3">{{ workspace.owner.name }}</dd>
 					<dt class="text-muted">{{ copy.yourRole }}</dt>
 					<dd class="text-text">{{ workspace.me.is_owner ? copy.youOwn : workspace.me.role?.label }}</dd>
 				</dl>
@@ -164,7 +164,7 @@ async function leave() {
 				class="mt-6 rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5"
 				@submit.prevent="saveName"
 			>
-				<div class="flex items-end gap-3 max-md:flex-col max-md:items-stretch">
+				<div class="flex items-end gap-3 @max-xl:flex-col @max-xl:items-stretch">
 					<div class="flex-1">
 						<TextField v-model="name" :label="copy.name" autocomplete="organization" :error="nameError" />
 					</div>
@@ -180,7 +180,7 @@ async function leave() {
 				@submit.prevent="saveSlug"
 			>
 				<label for="workspace-slug" class="mb-2 block text-[14px] font-semibold text-text">{{ copy.url }}</label>
-				<div class="flex items-start gap-3 max-md:flex-col max-md:items-stretch">
+				<div class="flex items-start gap-3 @max-xl:flex-col @max-xl:items-stretch">
 					<div
 						class="flex h-[50px] flex-1 items-center rounded-control border bg-surface"
 						:class="slugError ? 'border-danger' : 'border-border-strong'"
@@ -209,21 +209,21 @@ async function leave() {
 			<section class="mt-10">
 				<h2 class="text-[13px] font-semibold uppercase tracking-[0.08em] text-danger-text">{{ copy.dangerTitle }}</h2>
 				<div class="mt-3 divide-y divide-divider rounded-card border border-danger/40 bg-surface shadow-card">
-					<div v-if="isOwner" class="flex items-center justify-between gap-6 p-6 max-md:flex-col max-md:items-start">
+					<div v-if="isOwner" class="flex items-center justify-between gap-6 p-6 @max-xl:flex-col @max-xl:items-start">
 						<div>
 							<p class="text-[15px] font-semibold text-text">{{ transferCopy.rowTitle }}</p>
 							<p class="mt-1 text-[14px] text-muted">{{ transferCopy.rowBody }}</p>
 						</div>
 						<Button variant="secondary" @click="transferOpen = true">{{ transferCopy.open }}</Button>
 					</div>
-					<div v-if="isOwner" class="flex items-center justify-between gap-6 p-6 max-md:flex-col max-md:items-start">
+					<div v-if="isOwner" class="flex items-center justify-between gap-6 p-6 @max-xl:flex-col @max-xl:items-start">
 						<div>
 							<p class="text-[15px] font-semibold text-text">{{ removeCopy.rowTitle }}</p>
 							<p class="mt-1 text-[14px] text-muted">{{ removeCopy.rowBody }}</p>
 						</div>
 						<Button variant="danger" @click="deleteOpen = true">{{ removeCopy.open }}</Button>
 					</div>
-					<div v-if="!isOwner" class="flex items-center justify-between gap-6 p-6 max-md:flex-col max-md:items-start">
+					<div v-if="!isOwner" class="flex items-center justify-between gap-6 p-6 @max-xl:flex-col @max-xl:items-start">
 						<div>
 							<p class="text-[15px] font-semibold text-text">{{ copy.leaveTitle }}</p>
 							<p class="mt-1 text-[14px] text-muted">{{ copy.leaveBody }}</p>

@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import { useCan } from '@/features/workspaces/useCan'
 import { useCurrentWorkspace, useWorkspaces } from '@/features/workspaces/queries'
@@ -9,6 +9,7 @@ import { layoutCopy } from './copy'
 const copy = layoutCopy.settings
 const workspace = useWorkspaceStore()
 const route = useRoute()
+const router = useRouter()
 const { can, ready } = useCan()
 const { data: workspaces } = useWorkspaces()
 // The same query useCan reads. If it fails, "ready" never comes, so say so.
@@ -47,13 +48,18 @@ const groups = computed(() =>
 		.map((group) => ({ ...group, items: group.items.filter((item) => !item.capability || can(item.capability)) }))
 		.filter((group) => group.items.length > 0),
 )
+
+// The nav item for the page that is open, so the phone select shows it.
+const currentTo = computed(
+	() => groups.value.flatMap((group) => group.items).find((item) => route.path.startsWith(item.to))?.to ?? '',
+)
 </script>
 
 <template>
-	<div class="flex min-h-screen">
+	<div class="flex min-h-screen max-lg:flex-col">
 		<nav
 			:aria-label="copy.navLabel"
-			class="sticky top-0 h-screen w-[240px] shrink-0 self-start overflow-y-auto border-r border-border px-4 py-10"
+			class="sticky top-0 h-screen w-[240px] shrink-0 self-start overflow-y-auto border-r border-border px-4 py-10 max-lg:hidden"
 		>
 			<div
 				v-for="(group, index) in groups"
@@ -77,7 +83,23 @@ const groups = computed(() =>
 			</div>
 		</nav>
 
-		<div class="min-w-0 flex-1 p-10 max-md:p-5">
+		<!-- Below 1024px the nav and the app sidebar together would squeeze the page: a native select instead. -->
+		<div class="border-b border-border bg-surface px-5 py-3 lg:hidden">
+			<label for="settings-jump" class="sr-only">{{ copy.jumpTo }}</label>
+			<select
+				id="settings-jump"
+				:value="currentTo"
+				class="h-[50px] w-full rounded-control border border-border-strong bg-surface px-4 text-[16px] text-text"
+				@change="router.push($event.target.value)"
+			>
+				<optgroup v-for="group in groups" :key="group.label" :label="group.label">
+					<option v-for="item in group.items" :key="item.to" :value="item.to">{{ item.label }}</option>
+				</optgroup>
+			</select>
+		</div>
+
+		<!-- A container: the pages lay their rows out by the room they get here, not by the screen. -->
+		<div class="@container min-w-0 flex-1 p-10 max-md:p-5">
 			<div
 				v-if="needed && !ready && workspaceFailed"
 				class="rounded-card border border-border bg-surface p-9 shadow-card"

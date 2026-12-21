@@ -169,8 +169,8 @@ const { mutate: remove, isPending: removingNow } = useMutation({
 
 <template>
 	<div>
-		<div class="mb-4 flex flex-wrap gap-3 max-md:flex-col">
-			<label class="relative block w-[360px] max-md:w-full">
+		<div class="mb-4 flex flex-wrap gap-3 @max-xl:flex-col">
+			<label class="relative block w-[360px] @max-xl:w-full">
 				<span class="sr-only">{{ copy.search }}</span>
 				<Search class="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-icon-muted" aria-hidden="true" />
 				<input
@@ -186,18 +186,18 @@ const { mutate: remove, isPending: removingNow } = useMutation({
 				v-model="roleFilter"
 				:options="roleFilterOptions"
 				:aria-label="copy.roleFilter"
-				class="w-[184px] max-md:w-full"
+				class="w-[184px] @max-xl:w-full"
 			/>
 
 			<SelectField
 				v-model="statusFilter"
 				:options="statusFilterOptions"
 				:aria-label="copy.statusFilter"
-				class="w-[184px] max-md:w-full"
+				class="w-[184px] @max-xl:w-full"
 			/>
 
 			<!-- Only when something is narrowing the list; pushed to the row's right end. -->
-			<Button v-if="search || filtered" variant="ghost" class="ml-auto max-md:ml-0" @click="clearFilters">
+			<Button v-if="search || filtered" variant="ghost" class="ml-auto @max-xl:ml-0" @click="clearFilters">
 				<RotateCcw class="size-4" aria-hidden="true" />
 				{{ copy.resetFilters }}
 			</Button>
@@ -228,11 +228,13 @@ const { mutate: remove, isPending: removingNow } = useMutation({
 			</Button>
 		</div>
 
-		<ul v-else class="divide-y divide-divider rounded-card border border-border bg-surface shadow-card">
-			<li v-for="member in members" :key="member.id" class="flex min-h-[72px] items-center gap-4 px-5 py-3">
+		<!-- @container: a row breaks into two lines when the list itself is narrow, on a phone or beside two sidebars. -->
+		<ul v-else class="@container divide-y divide-divider rounded-card border border-border bg-surface shadow-card">
+			<li v-for="member in members" :key="member.id" class="flex min-h-[72px] flex-wrap items-center gap-4 px-5 py-3 @max-2xl:gap-y-2">
 				<Avatar :name="member.name" :src="member.avatar" />
 
-				<div class="min-w-0 flex-1">
+				<!-- Two lines: avatar 44 + actions 44 + two gaps 32 leave the rest for the name. -->
+				<div class="min-w-0 flex-1 @max-2xl:basis-[calc(100%-120px)]">
 					<p class="flex items-center gap-2 text-[15px] font-semibold text-text">
 						<span class="truncate">{{ member.name }}</span>
 						<span v-if="member.id === auth.user.id" class="shrink-0 font-normal text-muted">{{ copy.you }}</span>
@@ -246,7 +248,7 @@ const { mutate: remove, isPending: removingNow } = useMutation({
 					<p class="truncate text-[14px] text-muted">{{ member.email }}</p>
 				</div>
 
-				<div class="w-[180px] shrink-0">
+				<div class="w-[180px] shrink-0 @max-2xl:order-last @max-2xl:ml-[60px] @max-2xl:w-auto @max-2xl:min-w-0 @max-2xl:flex-1">
 					<SelectField
 						v-if="roleEditable(member)"
 						:model-value="String(member.role?.id ?? '')"
@@ -260,7 +262,7 @@ const { mutate: remove, isPending: removingNow } = useMutation({
 				</div>
 
 				<!-- The word, not just the colour, says which state it is. -->
-				<span class="w-[120px] shrink-0">
+				<span class="w-[120px] shrink-0 @max-2xl:order-last @max-2xl:w-auto">
 					<span
 						class="rounded-chip px-2 py-1 text-[14px] font-medium"
 						:class="member.is_active ? 'bg-success-soft text-success-text' : 'bg-surface-subtle text-muted'"
@@ -269,7 +271,7 @@ const { mutate: remove, isPending: removingNow } = useMutation({
 					</span>
 				</span>
 
-				<span class="w-[150px] shrink-0 text-[14px] text-muted">{{ joined(member) }}</span>
+				<span class="w-[150px] shrink-0 text-[14px] text-muted @max-2xl:hidden">{{ joined(member) }}</span>
 
 				<div class="flex w-11 shrink-0 justify-end">
 					<DropdownMenuRoot v-if="manageable(member)">

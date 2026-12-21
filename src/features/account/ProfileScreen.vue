@@ -97,7 +97,7 @@ async function submit() {
 		<h1 class="mt-2.5 text-[28px] font-bold tracking-[-0.02em] text-text">{{ copy.title }}</h1>
 		<p class="mt-2 text-secondary">{{ copy.subtitle }}</p>
 
-		<section class="mt-8 flex items-center gap-6 rounded-card border border-border bg-surface p-7 shadow-card max-md:flex-col max-md:items-start max-md:p-5">
+		<section class="mt-8 flex items-center gap-6 rounded-card border border-border bg-surface p-7 shadow-card @max-xl:flex-col @max-xl:items-start max-md:p-5">
 			<Avatar :name="auth.user.name" :src="auth.user.avatar" size="lg" />
 			<div class="min-w-0 flex-1">
 				<p class="text-[15px] font-semibold text-text">{{ copy.photo }}</p>

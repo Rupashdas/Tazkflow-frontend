@@ -23,7 +23,7 @@ const permissions = (role) =>
 
 <template>
 	<div class="max-w-[720px]">
-		<div class="flex items-start justify-between gap-4 max-md:flex-col">
+		<div class="flex items-start justify-between gap-4 @max-xl:flex-col">
 			<div>
 				<p class="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted">{{ copy.overline }}</p>
 				<h1 class="mt-2.5 text-[28px] font-bold tracking-[-0.02em] text-text">{{ copy.title }}</h1>
@@ -44,20 +44,20 @@ const permissions = (role) =>
 			<button class="mt-4 text-[15px] font-semibold text-accent-text" @click="refetch()">{{ copy.retry }}</button>
 		</div>
 
-		<ul v-else class="mt-8 divide-y divide-divider rounded-card border border-border bg-surface shadow-card">
+		<ul v-else class="@container mt-8 divide-y divide-divider rounded-card border border-border bg-surface shadow-card">
 			<li v-for="role in roles" :key="role.id">
 				<RouterLink
 					:to="`/${workspace.slug}/settings/roles/${role.id}`"
-					class="flex min-h-[72px] items-center gap-4 px-5 py-3 hover:bg-row-hover"
+					class="flex min-h-[72px] flex-wrap items-center gap-4 px-5 py-3 hover:bg-row-hover @max-lg:gap-y-1"
 				>
-					<p class="flex min-w-0 flex-1 items-center gap-2 text-[15px] font-semibold text-text">
+					<p class="flex min-w-0 flex-1 items-center gap-2 text-[15px] font-semibold text-text @max-lg:basis-full">
 						<span class="truncate">{{ role.label }}</span>
 						<span v-if="role.is_admin" class="shrink-0 rounded-chip bg-accent-soft px-2 py-0.5 text-[14px] text-accent-soft-text">
 							{{ copy.admin }}
 						</span>
 					</p>
-					<span class="w-[140px] shrink-0 text-[14px] text-muted">{{ count(role.members_count, copy.oneMember, copy.members) }}</span>
-					<span class="w-[150px] shrink-0 text-[14px] text-muted">{{ permissions(role) }}</span>
+					<span class="w-[140px] shrink-0 text-[14px] text-muted @max-lg:w-auto">{{ count(role.members_count, copy.oneMember, copy.members) }}</span>
+					<span class="w-[150px] shrink-0 text-[14px] text-muted @max-lg:w-auto">{{ permissions(role) }}</span>
 				</RouterLink>
 			</li>
 		</ul>

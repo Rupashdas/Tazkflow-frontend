@@ -116,7 +116,7 @@ const timeFormats = ['12', '24'].map((value) => ({ value, label: copy.timeFormat
 		<p class="mt-2 text-secondary">{{ copy.subtitle }}</p>
 
 		<div class="mt-8 divide-y divide-divider rounded-card border border-border bg-surface shadow-card">
-			<div class="flex items-center justify-between gap-6 p-6 max-md:flex-col max-md:items-start">
+			<div class="flex items-center justify-between gap-6 p-6 @max-xl:flex-col @max-xl:items-start">
 				<div>
 					<p id="appearance-label" class="text-[15px] font-semibold text-text">{{ copy.appearance }}</p>
 					<p class="mt-1 text-[14px] text-muted">{{ copy.appearanceHint }}</p>
@@ -130,7 +130,7 @@ const timeFormats = ['12', '24'].map((value) => ({ value, label: copy.timeFormat
 				/>
 			</div>
 
-			<div class="flex items-center justify-between gap-6 p-6 max-md:flex-col max-md:items-start">
+			<div class="flex items-center justify-between gap-6 p-6 @max-xl:flex-col @max-xl:items-start">
 				<div>
 					<p id="accent-label" class="text-[15px] font-semibold text-text">{{ copy.accent }}</p>
 					<p class="mt-1 text-[14px] text-muted">{{ copy.accentHint }}</p>
@@ -162,7 +162,7 @@ const timeFormats = ['12', '24'].map((value) => ({ value, label: copy.timeFormat
 				</RadioGroupRoot>
 			</div>
 
-			<div class="flex items-center justify-between gap-6 p-6 max-md:flex-col max-md:items-start">
+			<div class="flex items-center justify-between gap-6 p-6 @max-xl:flex-col @max-xl:items-start">
 				<div>
 					<p id="timezone-label" class="text-[15px] font-semibold text-text">{{ copy.timezone }}</p>
 					<p class="mt-1 text-[14px] text-muted">{{ copy.timezoneHint }}</p>
@@ -172,7 +172,7 @@ const timeFormats = ['12', '24'].map((value) => ({ value, label: copy.timeFormat
 					:model-value="auth.user.preferences.timezone"
 					ignore-filter
 					@update:open="(isOpen) => isOpen && (timezoneQuery = '')"
-					class="w-[300px] shrink-0 max-md:w-full"
+					class="w-[300px] shrink-0 @max-xl:w-full"
 					@update:model-value="(zone) => zone && save({ timezone: zone })"
 				>
 					<ComboboxAnchor
@@ -217,7 +217,7 @@ const timeFormats = ['12', '24'].map((value) => ({ value, label: copy.timeFormat
 				</ComboboxRoot>
 			</div>
 
-			<div class="flex items-center justify-between gap-6 p-6 max-md:flex-col max-md:items-start">
+			<div class="flex items-center justify-between gap-6 p-6 @max-xl:flex-col @max-xl:items-start">
 				<p id="week-start-label" class="text-[15px] font-semibold text-text">{{ copy.weekStart }}</p>
 				<SegmentedControl
 					:model-value="auth.user.preferences.week_start"
@@ -227,7 +227,7 @@ const timeFormats = ['12', '24'].map((value) => ({ value, label: copy.timeFormat
 				/>
 			</div>
 
-			<div class="flex items-center justify-between gap-6 p-6 max-md:flex-col max-md:items-start">
+			<div class="flex items-center justify-between gap-6 p-6 @max-xl:flex-col @max-xl:items-start">
 				<p id="time-format-label" class="text-[15px] font-semibold text-text">{{ copy.timeFormat }}</p>
 				<SegmentedControl
 					:model-value="String(auth.user.preferences.time_format)"

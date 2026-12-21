@@ -15,20 +15,21 @@ defineProps({
 <template>
 	<div class="flex flex-col gap-4">
 		<div v-for="(row, index) in form.rows" :key="index">
-			<div class="flex items-start gap-3.5 max-md:flex-col">
+			<!-- On a phone: the address on its own line, the role and the remove button under it. -->
+			<div class="flex items-start gap-3.5 max-md:flex-wrap">
 				<input
 					v-model="row.email"
 					type="email"
 					:placeholder="copy.emailPlaceholder"
 					:aria-label="copy.emailLabel"
 					autocomplete="off"
-					class="h-[50px] min-w-0 flex-1 rounded-control border bg-surface px-4 text-[16px] text-text placeholder:text-muted max-md:w-full"
+					class="h-[50px] min-w-0 flex-1 rounded-control border bg-surface px-4 text-[16px] text-text placeholder:text-muted max-md:basis-full"
 					:class="row.error ? 'border-danger' : 'border-border-strong'"
 					:aria-invalid="row.error ? 'true' : undefined"
 					@paste="form.onPaste($event, index)"
 				/>
 
-				<SelectField v-model="row.roleId" :options="roleOptions" :aria-label="copy.roleLabel" class="w-[184px] max-md:w-full" />
+				<SelectField v-model="row.roleId" :options="roleOptions" :aria-label="copy.roleLabel" class="w-[184px] max-md:w-auto max-md:min-w-0 max-md:flex-1" />
 
 				<button
 					v-if="form.rows.length > 1"

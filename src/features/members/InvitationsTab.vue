@@ -96,16 +96,21 @@ const when = (invitation) =>
 			{{ copy.empty }}
 		</p>
 
-		<ul v-else class="divide-y divide-divider rounded-card border border-border bg-surface shadow-card">
-			<li v-for="invitation in invitations" :key="invitation.id" class="flex min-h-[72px] items-center gap-4 px-5 py-3">
-				<div class="min-w-0 flex-1">
+		<!-- @container: a row breaks into two lines when the list itself is narrow, on a phone or beside two sidebars. -->
+		<ul v-else class="@container divide-y divide-divider rounded-card border border-border bg-surface shadow-card">
+			<li
+				v-for="invitation in invitations"
+				:key="invitation.id"
+				class="flex min-h-[72px] flex-wrap items-center gap-4 px-5 py-3 @max-2xl:gap-y-2"
+			>
+				<div class="min-w-0 flex-1 @max-2xl:basis-full">
 					<p class="truncate text-[15px] font-semibold text-text">{{ invitation.email }}</p>
 					<p class="truncate text-[14px] text-muted">{{ copy.invitedBy.replace('{name}', invitation.invited_by.name) }}</p>
 				</div>
 
-				<span class="w-[180px] shrink-0 truncate text-[15px] text-secondary">{{ invitation.role?.label }}</span>
+				<span class="w-[180px] shrink-0 truncate text-[15px] text-secondary @max-2xl:w-auto">{{ invitation.role?.label }}</span>
 
-				<span class="w-[120px] shrink-0">
+				<span class="w-[120px] shrink-0 @max-2xl:w-auto">
 					<span
 						class="rounded-chip px-2 py-1 text-[14px] font-medium"
 						:class="invitation.status === 'expired' ? 'bg-warning-soft text-warning-text' : 'bg-accent-soft text-accent-soft-text'"
@@ -114,9 +119,9 @@ const when = (invitation) =>
 					</span>
 				</span>
 
-				<span class="w-[150px] shrink-0 text-[14px] text-muted">{{ when(invitation) }}</span>
+				<span class="w-[150px] shrink-0 text-[14px] text-muted @max-2xl:hidden">{{ when(invitation) }}</span>
 
-				<div class="flex w-[200px] shrink-0 justify-end gap-1">
+				<div class="flex w-[200px] shrink-0 justify-end gap-1 @max-2xl:w-auto @max-2xl:flex-1">
 					<Button
 						v-if="can('members.invite')"
 						variant="ghost"
