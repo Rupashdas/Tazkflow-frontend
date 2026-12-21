@@ -16,5 +16,6 @@ export const layoutCopy = {
 		retry: 'Try again',
 		general: 'General',
 		members: 'Members',
+		roles: 'Roles',
 	},
 }

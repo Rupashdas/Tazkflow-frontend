@@ -40,6 +40,7 @@ const groups = computed(() =>
 			items: [
 				{ to: `/${workspace.slug}/settings/general`, label: copy.general },
 				{ to: `/${workspace.slug}/settings/members`, label: copy.members, capability: 'members.view' },
+				{ to: `/${workspace.slug}/settings/roles`, label: copy.roles, capability: 'roles.view' },
 			],
 		},
 	]

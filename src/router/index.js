@@ -121,6 +121,12 @@ export const router = createRouter({
 							// SettingsLayout reads this to hide the nav item and refuse the page.
 							meta: { capability: 'members.view' },
 						},
+						{
+							path: 'roles',
+							name: 'settings-roles',
+							component: () => import('@/features/roles/RolesScreen.vue'),
+							meta: { capability: 'roles.view' },
+						},
 					],
 				},
 			],
