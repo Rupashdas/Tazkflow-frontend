@@ -17,6 +17,7 @@ const route = useRoute()
 const groups = useNavGroups()
 
 const drawerOpen = ref(false)
+const main = ref(null)
 
 // On a settings page the main menu folds to an icon rail and the settings
 // pages take the room beside it.
@@ -59,6 +60,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 <template>
 	<div class="flex min-h-screen bg-page">
+		<!-- The first Tab stop, seen only when focused: past the menus, straight to the page. -->
+		<a
+			href="#main"
+			class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-control focus:bg-surface focus:px-4 focus:py-2.5 focus:text-[15px] focus:font-bold focus:text-accent-text focus:shadow-popover"
+			@click.prevent="main.focus()"
+		>
+			{{ layoutCopy.skipToContent }}
+		</a>
+
 		<!-- 260px on desktop, narrower below 1024px, a drawer below 768px. In settings: rail + settings pages. -->
 		<aside
 			v-if="!inSettings"
@@ -160,7 +170,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 				</button>
 			</header>
 
-			<main class="min-w-0 flex-1">
+			<main id="main" ref="main" tabindex="-1" class="min-w-0 flex-1">
 				<RouterView />
 			</main>
 		</div>

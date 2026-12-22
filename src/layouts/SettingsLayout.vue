@@ -21,7 +21,7 @@ const needed = computed(() => route.matched.map((record) => record.meta.capabili
 <template>
 	<div>
 		<!-- A container: the pages lay their rows out by the room they get here, not by the screen. -->
-		<div class="@container min-w-0 max-w-[1240px] px-10 pt-8 pb-12 max-md:px-5 max-md:pt-5">
+		<div class="@container mx-auto w-full min-w-0 max-w-[1200px] px-10 pt-8 pb-12 max-md:px-5 max-md:pt-5">
 			<div
 				v-if="needed && !ready && workspaceFailed"
 				class="rounded-card border border-border bg-surface p-9 shadow-card"

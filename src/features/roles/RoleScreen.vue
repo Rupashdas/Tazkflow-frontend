@@ -156,7 +156,7 @@ async function destroy() {
 </script>
 
 <template>
-	<div class="max-w-[720px]">
+	<div>
 		<RouterLink
 			:to="`/${workspace.slug}/settings/roles`"
 			class="inline-flex min-h-10 items-center gap-1.5 text-[15px] font-semibold text-accent-text"
@@ -180,7 +180,7 @@ async function destroy() {
 		</div>
 
 		<template v-else>
-			<span class="mt-6 inline-flex h-8 items-center rounded-chip px-3 text-[13px] font-extrabold" :class="[tone.bg, tone.fg]">{{ copy.overline }}</span>
+			<span class="mt-4 flex h-8 w-fit items-center rounded-chip px-3 text-[13px] font-extrabold" :class="[tone.bg, tone.fg]">{{ copy.overline }}</span>
 			<h1 class="mt-3 text-[40px] leading-[1.05] font-extrabold tracking-[-0.035em] text-text max-md:text-[30px]">{{ role.label }}</h1>
 			<p class="mt-2 text-secondary">{{ members }}</p>
 
@@ -193,7 +193,7 @@ async function destroy() {
 				class="mt-8 rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5"
 				@submit.prevent="saveLabel"
 			>
-				<div class="flex items-end gap-3 @max-xl:flex-col @max-xl:items-stretch">
+				<div class="flex max-w-[640px] items-end gap-3 @max-xl:flex-col @max-xl:items-stretch">
 					<div class="flex-1">
 						<TextField v-model="label" :label="copy.name" autocomplete="off" :error="labelError" />
 					</div>
@@ -206,30 +206,33 @@ async function destroy() {
 			<section :class="editable ? 'mt-6' : 'mt-8'" class="rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5">
 				<h2 ref="permissionsHeading" tabindex="-1" class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.permissions }}</h2>
 
-				<fieldset v-for="group in modules ?? []" :key="group.module" class="mt-6">
-					<legend class="text-[13px] font-bold text-muted">
-						{{ copy.modules[group.module] ?? group.module }}
-					</legend>
-					<label
-						v-for="capability in group.capabilities"
-						:key="capability.name"
-						class="mt-3 flex items-start gap-3 text-[15px] text-text"
-					>
-						<input
-							type="checkbox"
-							:checked="has(capability.name)"
-							:disabled="!capabilitiesEditable || !can(capability.name)"
-							class="mt-0.5 size-5 accent-accent disabled:opacity-60"
-							@change="toggle(capability.name, $event.target.checked)"
-						/>
-						<span>
-							{{ capability.label }}
-							<span v-if="capabilitiesEditable && !can(capability.name)" class="block text-[14px] text-muted">
-								{{ copy.notYours }}
+				<!-- The permission groups side by side when there is room. -->
+				<div class="grid grid-cols-1 gap-x-8 @4xl:grid-cols-3">
+					<fieldset v-for="group in modules ?? []" :key="group.module" class="mt-6">
+						<legend class="text-[13px] font-bold text-muted">
+							{{ copy.modules[group.module] ?? group.module }}
+						</legend>
+						<label
+							v-for="capability in group.capabilities"
+							:key="capability.name"
+							class="mt-3 flex items-start gap-3 text-[15px] text-text"
+						>
+							<input
+								type="checkbox"
+								:checked="has(capability.name)"
+								:disabled="!capabilitiesEditable || !can(capability.name)"
+								class="mt-0.5 size-5 accent-accent disabled:opacity-60"
+								@change="toggle(capability.name, $event.target.checked)"
+							/>
+							<span>
+								{{ capability.label }}
+								<span v-if="capabilitiesEditable && !can(capability.name)" class="block text-[14px] text-muted">
+									{{ copy.notYours }}
+								</span>
 							</span>
-						</span>
-					</label>
-				</fieldset>
+						</label>
+					</fieldset>
+				</div>
 
 				<div v-if="capabilitiesEditable && dirty" class="mt-7 flex justify-end gap-3 border-t border-divider pt-6">
 					<Button variant="secondary" @click="discard">{{ copy.discard }}</Button>

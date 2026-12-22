@@ -1,4 +1,5 @@
 export const layoutCopy = {
+	skipToContent: 'Skip to content',
 	topBar: {
 		breadcrumb: 'Breadcrumb',
 		settings: 'Settings',

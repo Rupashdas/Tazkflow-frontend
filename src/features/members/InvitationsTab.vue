@@ -147,6 +147,7 @@ const when = (invitation) =>
 						v-if="can('members.invite')"
 						variant="secondary"
 						class="!h-9 !px-3.5 !text-[14px]"
+						:aria-label="fill(copy.resendTo, { email: invitation.email })"
 						:loading="resending && resendingOne?.id === invitation.id"
 						@click="resend(invitation)"
 					>
@@ -156,6 +157,7 @@ const when = (invitation) =>
 						v-if="can('members.invite') && grantable(invitation.role)"
 						variant="ghost"
 						class="!h-9 !px-3.5 !text-[14px] !text-danger-text hover:!bg-danger-soft"
+						:aria-label="fill(copy.cancelTo, { email: invitation.email })"
 						@click="askCancel(invitation)"
 					>
 						{{ copy.cancel }}

@@ -13,7 +13,7 @@ const greeting = computed(() => fill(copy.greeting, { name: auth.user?.name?.spl
 </script>
 
 <template>
-	<div class="max-w-[1240px] px-10 pt-8 pb-12 max-md:px-5 max-md:pt-5">
+	<div class="mx-auto w-full max-w-[1200px] px-10 pt-8 pb-12 max-md:px-5 max-md:pt-5">
 		<!-- Loading is a skeleton in the shape of the real thing, not a spinner. -->
 		<div v-if="isPending" class="mt-2.5 space-y-3">
 			<div class="h-9 w-[320px] animate-pulse rounded-control bg-surface-subtle" />

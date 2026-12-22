@@ -23,7 +23,7 @@ const permissions = (role) =>
 </script>
 
 <template>
-	<div class="max-w-[1000px]">
+	<div>
 		<div class="flex items-start justify-between gap-4 @max-xl:flex-col">
 			<div>
 				<h1 class="text-[40px] leading-[1.05] font-extrabold tracking-[-0.035em] text-text max-md:text-[30px]">{{ copy.title }}</h1>

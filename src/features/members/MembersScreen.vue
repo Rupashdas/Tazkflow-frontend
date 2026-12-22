@@ -23,6 +23,10 @@ const { can } = useCan()
 const { data: roles } = useRoles()
 const inviteOpen = ref(false)
 
+// Focus goes back to this button when the dialog closes, also when Ctrl K opened it.
+const inviteButton = ref(null)
+const focusInviteButton = () => inviteButton.value?.$el
+
 // The open tab lives in the URL, so a reload or a shared link keeps it.
 const tab = computed({
 	get: () => (route.query.tab === 'invitations' ? 'invitations' : 'members'),
@@ -69,7 +73,7 @@ const tabClass =
 				</h1>
 				<p class="mt-2 text-secondary">{{ copy.subtitle }}</p>
 			</div>
-			<Button v-if="can('members.invite')" @click="inviteOpen = true">
+			<Button v-if="can('members.invite')" ref="inviteButton" @click="inviteOpen = true">
 				<UserPlus class="size-[18px]" aria-hidden="true" />
 				{{ inviteCopy.open }}
 			</Button>
@@ -113,10 +117,11 @@ const tabClass =
 				</TabsTrigger>
 			</TabsList>
 
-			<TabsContent value="members"><MembersTab /></TabsContent>
-			<TabsContent value="invitations"><InvitationsTab /></TabsContent>
+			<!-- A panel is a Tab stop only when it holds nothing else to stop at. -->
+			<TabsContent value="members" tabindex="-1"><MembersTab /></TabsContent>
+			<TabsContent value="invitations" :tabindex="invitations?.length ? -1 : 0"><InvitationsTab /></TabsContent>
 		</TabsRoot>
 
-		<InviteDialog v-model:open="inviteOpen" @sent="tab = 'invitations'" />
+		<InviteDialog v-model:open="inviteOpen" :return-focus="focusInviteButton" @sent="tab = 'invitations'" />
 	</div>
 </template>

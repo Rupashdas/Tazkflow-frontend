@@ -3,6 +3,9 @@
 
 html {
   color-scheme: light;
+  /* The top bar is 64px and stays put: whatever the browser scrolls to when
+   * focus moves must stop below it, not under it. */
+  scroll-padding-top: 80px;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;

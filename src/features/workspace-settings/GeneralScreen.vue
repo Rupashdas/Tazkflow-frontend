@@ -132,7 +132,7 @@ async function leave() {
 </script>
 
 <template>
-	<div class="max-w-[720px]">
+	<div>
 		<h1 class="text-[40px] leading-[1.05] font-extrabold tracking-[-0.035em] text-text max-md:text-[30px]">{{ copy.title }}</h1>
 		<p class="mt-2 text-secondary">{{ copy.subtitle }}</p>
 
@@ -144,66 +144,69 @@ async function leave() {
 		</div>
 
 		<template v-else>
-			<section class="mt-8 rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5">
-				<h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.detailsTitle }}</h2>
-				<dl class="mt-5 grid grid-cols-[140px_1fr] gap-x-6 gap-y-4 text-[15px] @max-xl:grid-cols-1 @max-xl:gap-y-1">
-					<dt class="text-muted">{{ copy.name }}</dt>
-					<dd class="text-text @max-xl:mb-3">{{ workspace.name }}</dd>
-					<dt class="text-muted">{{ copy.url }}</dt>
-					<dd class="text-text @max-xl:mb-3">tazkflow.app/{{ workspace.slug }}</dd>
-					<dt class="text-muted">{{ copy.owner }}</dt>
-					<dd class="text-text @max-xl:mb-3">{{ workspace.owner.name }}</dd>
-					<dt class="text-muted">{{ copy.yourRole }}</dt>
-					<dd class="text-text">{{ workspace.me.is_owner ? copy.youOwn : workspace.me.role?.label }}</dd>
-				</dl>
-			</section>
+			<!-- Two columns when there is room: what the workspace is on the left, what can be changed on the right. -->
+			<div class="mt-8 grid grid-cols-1 items-start gap-6 @5xl:grid-cols-2">
+				<section class="rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5">
+					<h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.detailsTitle }}</h2>
+					<dl class="mt-5 grid grid-cols-[140px_1fr] gap-x-6 gap-y-4 text-[15px] @max-xl:grid-cols-1 @max-xl:gap-y-1">
+						<dt class="text-muted">{{ copy.name }}</dt>
+						<dd class="text-text @max-xl:mb-3">{{ workspace.name }}</dd>
+						<dt class="text-muted">{{ copy.url }}</dt>
+						<dd class="text-text @max-xl:mb-3">tazkflow.app/{{ workspace.slug }}</dd>
+						<dt class="text-muted">{{ copy.owner }}</dt>
+						<dd class="text-text @max-xl:mb-3">{{ workspace.owner.name }}</dd>
+						<dt class="text-muted">{{ copy.yourRole }}</dt>
+						<dd class="text-text">{{ workspace.me.is_owner ? copy.youOwn : workspace.me.role?.label }}</dd>
+					</dl>
+				</section>
 
-			<form
-				v-if="can('workspace.settings.manage')"
-				class="mt-6 rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5"
-				@submit.prevent="saveName"
-			>
-				<div class="flex items-end gap-3 @max-xl:flex-col @max-xl:items-stretch">
-					<div class="flex-1">
-						<TextField v-model="name" :label="copy.name" autocomplete="organization" :error="nameError" />
-					</div>
-					<Button type="submit" variant="secondary" :loading="savingName" :disabled="name.trim() === workspace.name">
-						{{ copy.save }}
-					</Button>
-				</div>
-			</form>
-
-			<form
-				v-if="can('workspace.settings.manage')"
-				class="mt-6 rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5"
-				@submit.prevent="saveSlug"
-			>
-				<label for="workspace-slug" class="mb-2 block text-[14px] font-semibold text-text">{{ copy.url }}</label>
-				<div class="flex items-start gap-3 @max-xl:flex-col @max-xl:items-stretch">
-					<div
-						class="flex h-11 flex-1 items-center rounded-control border bg-surface"
-						:class="slugError ? 'border-danger' : 'border-border-strong'"
+				<div v-if="can('workspace.settings.manage')" class="flex flex-col gap-6">
+					<form
+						class="rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5"
+						@submit.prevent="saveName"
 					>
-						<span class="pl-4 text-[16px] text-muted">tazkflow.app/</span>
-						<input
-							id="workspace-slug"
-							:value="slug"
-							autocomplete="off"
-							spellcheck="false"
-							:aria-invalid="slugError ? 'true' : undefined"
-							aria-describedby="workspace-slug-help"
-							class="h-full min-w-0 flex-1 bg-transparent pr-4 text-[16px] text-text outline-none"
-							@input="onSlugInput($event.target)"
-						/>
-					</div>
-					<Button type="submit" variant="secondary" :loading="savingSlug" :disabled="trimDashes(slug) === workspace.slug || slug === ''">
-						{{ copy.save }}
-					</Button>
+						<div class="flex items-end gap-3 @max-xl:flex-col @max-xl:items-stretch">
+							<div class="flex-1">
+								<TextField v-model="name" :label="copy.name" autocomplete="organization" :error="nameError" />
+							</div>
+							<Button type="submit" variant="secondary" :loading="savingName" :disabled="name.trim() === workspace.name">
+								{{ copy.save }}
+							</Button>
+						</div>
+					</form>
+
+					<form
+						class="rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5"
+						@submit.prevent="saveSlug"
+					>
+						<label for="workspace-slug" class="mb-2 block text-[14px] font-semibold text-text">{{ copy.url }}</label>
+						<div class="flex items-start gap-3 @max-xl:flex-col @max-xl:items-stretch">
+							<div
+								class="flex h-11 flex-1 items-center rounded-control border bg-surface"
+								:class="slugError ? 'border-danger' : 'border-border-strong'"
+							>
+								<span class="pl-4 text-[16px] text-muted">tazkflow.app/</span>
+								<input
+									id="workspace-slug"
+									:value="slug"
+									autocomplete="off"
+									spellcheck="false"
+									:aria-invalid="slugError ? 'true' : undefined"
+									aria-describedby="workspace-slug-help"
+									class="h-full min-w-0 flex-1 bg-transparent pr-4 text-[16px] text-text outline-none"
+									@input="onSlugInput($event.target)"
+								/>
+							</div>
+							<Button type="submit" variant="secondary" :loading="savingSlug" :disabled="trimDashes(slug) === workspace.slug || slug === ''">
+								{{ copy.save }}
+							</Button>
+						</div>
+						<p id="workspace-slug-help" class="mt-2 text-[14px]" :class="slugError ? 'text-danger-text' : 'text-muted'">
+							{{ slugError || copy.urlHint }}
+						</p>
+					</form>
 				</div>
-				<p id="workspace-slug-help" class="mt-2 text-[14px]" :class="slugError ? 'text-danger-text' : 'text-muted'">
-					{{ slugError || copy.urlHint }}
-				</p>
-			</form>
+			</div>
 
 			<section class="mt-10">
 				<h2 class="text-[13px] font-bold text-danger-text">{{ copy.dangerTitle }}</h2>

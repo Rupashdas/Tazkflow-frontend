@@ -7,7 +7,6 @@ import { useRoles } from '@/features/roles/queries'
 import { useInviteForm } from '@/features/members/useInviteForm'
 import InviteRows from '@/features/members/InviteRows.vue'
 import { membersCopy } from '@/features/members/copy'
-import { fill } from '@/lib/fill'
 import { onboardingCopy } from './copy'
 
 const copy = onboardingCopy.invite
@@ -30,10 +29,6 @@ const form = reactive(useInviteForm(roles))
 
 const roleOptions = computed(() =>
 	(roles.value ?? []).map((role) => ({ value: String(role.id), label: role.label, hint: rowsCopy.roleHints[role.name] })),
-)
-
-const submitLabel = computed(() =>
-	form.filled.length === 1 ? rowsCopy.submitOne : fill(rowsCopy.submit, { count: form.filled.length }),
 )
 
 function finish() {
@@ -66,7 +61,7 @@ async function send() {
 
 			<div class="mt-8 flex items-center justify-between gap-3.5 border-t border-divider pt-6.5">
 				<Button variant="ghost" @click="finish">{{ copy.later }}</Button>
-				<Button type="submit" :loading="form.sending" :disabled="form.filled.length === 0 || !rolesReady">{{ submitLabel }}</Button>
+				<Button type="submit" :loading="form.sending" :disabled="form.filled.length === 0 || !rolesReady">{{ form.submitLabel }}</Button>
 			</div>
 		</form>
 	</WizardLayout>

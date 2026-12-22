@@ -1,5 +1,6 @@
 import { computed, ref, watch } from 'vue'
 import { api, endsSession, ensureCsrfCookie, errorMessage, fieldErrors } from '@/lib/api'
+import { fill } from '@/lib/fill'
 import { membersCopy } from './copy'
 
 const copy = membersCopy.inviteRows
@@ -29,6 +30,12 @@ export function useInviteForm(roles) {
 	})
 
 	const filled = computed(() => rows.value.filter((row) => row.email.trim() !== ''))
+
+	const submitLabel = computed(() => {
+		const count = filled.value.length
+		if (count === 0) return copy.submitNone
+		return count === 1 ? copy.submitOne : fill(copy.submit, { count })
+	})
 
 	function addRow() {
 		rows.value.push(blank(defaultRoleId.value))
@@ -94,5 +101,5 @@ export function useInviteForm(roles) {
 		return failed === 0
 	}
 
-	return { rows, sending, formError, filled, addRow, onPaste, reset, send }
+	return { rows, sending, formError, filled, submitLabel, addRow, onPaste, reset, send }
 }

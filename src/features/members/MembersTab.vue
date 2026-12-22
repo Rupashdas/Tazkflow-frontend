@@ -264,85 +264,92 @@ const { mutate: remove, isPending: removingNow } = useMutation({
 
 		<!-- The list, and beside it the open member. Below 896px of room the details slide over as a sheet. -->
 		<div v-else class="flex items-start gap-6">
-			<ul class="@container min-w-0 flex-1">
-				<li
-					v-for="member in members"
-					:key="member.id"
-					class="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-1 rounded-card px-2.5 py-2 hover:bg-row-hover"
-					:class="selected?.id === member.id ? 'bg-surface-raised ring-2 ring-accent ring-inset hover:bg-surface-raised' : ''"
-				>
-					<button
-						type="button"
-						:data-open-for="member.id"
-						:aria-label="fill(copy.open, { name: member.name })"
-						:aria-expanded="selected?.id === member.id"
-						class="flex min-w-0 flex-1 items-center gap-3.5 rounded-control p-1 text-left @max-xl:basis-[calc(100%-60px)]"
-						@click="openMember(member)"
+			<!-- Load more sits with the list, so Tab reaches it before the panel beside it. -->
+			<div class="min-w-0 flex-1">
+				<ul class="@container">
+					<li
+						v-for="member in members"
+						:key="member.id"
+						class="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-1 rounded-card px-2.5 py-2 hover:bg-row-hover"
+						:class="selected?.id === member.id ? 'bg-surface-raised ring-2 ring-accent ring-inset hover:bg-surface-raised' : ''"
 					>
-						<Avatar :name="member.name" :src="member.avatar" :tone="`${toneOf(member).bg} ${toneOf(member).fg}`" />
-						<span class="min-w-0">
-							<span class="flex items-center gap-2 text-[15px] font-bold" :class="member.is_active ? 'text-text' : 'text-muted'">
-								<span class="truncate">{{ member.name }}</span>
-								<span v-if="member.id === auth.user.id" class="shrink-0 font-normal text-muted">{{ copy.you }}</span>
-							</span>
-							<span class="block truncate text-[13px] text-muted">{{ member.email }}</span>
-						</span>
-					</button>
-
-					<span class="w-[136px] shrink-0 @max-xl:order-last @max-xl:ml-[62px] @max-xl:w-auto">
-						<span
-							class="inline-flex h-8 max-w-full items-center gap-1.5 rounded-chip px-3 text-[13px] font-extrabold"
-							:class="[toneOf(member).bg, toneOf(member).fg]"
+						<button
+							type="button"
+							:data-open-for="member.id"
+							:aria-label="fill(copy.open, { name: member.name })"
+							:aria-expanded="selected?.id === member.id"
+							class="flex min-w-0 flex-1 items-center gap-3.5 rounded-control p-1 text-left @max-xl:basis-[calc(100%-60px)]"
+							@click="openMember(member)"
 						>
-							<Lock v-if="member.is_owner" class="size-3.5 shrink-0" aria-hidden="true" />
-							<span class="truncate">{{ member.is_owner ? copy.owner : (member.role?.label ?? copy.noRole) }}</span>
-						</span>
-					</span>
+							<Avatar :name="member.name" :src="member.avatar" :tone="`${toneOf(member).bg} ${toneOf(member).fg}`" />
+							<span class="min-w-0">
+								<span class="flex items-center gap-2 text-[15px] font-bold" :class="member.is_active ? 'text-text' : 'text-muted'">
+									<span class="truncate">{{ member.name }}</span>
+									<span v-if="member.id === auth.user.id" class="shrink-0 font-normal text-muted">{{ copy.you }}</span>
+								</span>
+								<span class="block truncate text-[13px] text-muted">{{ member.email }}</span>
+							</span>
+						</button>
 
-					<!-- The word, not just the colour, says which state it is. -->
-					<span
-						class="flex w-[116px] shrink-0 items-center gap-2 text-[13px] font-bold @max-xl:order-last @max-xl:w-auto"
-						:class="member.is_active ? 'text-success-text' : 'text-muted'"
-					>
-						<span class="size-[9px] rounded-[3px]" :class="member.is_active ? 'bg-success' : 'bg-border-strong'" aria-hidden="true" />
-						{{ member.is_active ? copy.active : copy.deactivated }}
-					</span>
-
-					<span v-if="!selected" class="w-[140px] shrink-0 text-[13px] text-muted @max-3xl:hidden">{{ joined(member) }}</span>
-
-					<div class="flex w-10 shrink-0 justify-end">
-						<DropdownMenuRoot v-if="manageable(member)">
-							<DropdownMenuTrigger
-								:aria-label="fill(copy.actions, { name: member.name })"
-								:data-actions-for="member.id"
-								class="flex size-10 items-center justify-center rounded-nav text-muted hover:bg-surface-subtle hover:text-text"
+						<span class="w-[136px] shrink-0 @max-xl:order-last @max-xl:ml-[62px] @max-xl:w-auto">
+							<span
+								class="inline-flex h-8 max-w-full items-center gap-1.5 rounded-chip px-3 text-[13px] font-extrabold"
+								:class="[toneOf(member).bg, toneOf(member).fg]"
 							>
-								<MoreHorizontal class="size-5" aria-hidden="true" />
-							</DropdownMenuTrigger>
-							<DropdownMenuPortal>
-								<DropdownMenuContent
-									align="end"
-									:side-offset="6"
-									class="z-50 w-[200px] rounded-control border border-border bg-surface p-1.5 shadow-popover"
+								<Lock v-if="member.is_owner" class="size-3.5 shrink-0" aria-hidden="true" />
+								<span class="truncate">{{ member.is_owner ? copy.owner : (member.role?.label ?? copy.noRole) }}</span>
+							</span>
+						</span>
+
+						<!-- The word, not just the colour, says which state it is. -->
+						<span
+							class="flex w-[116px] shrink-0 items-center gap-2 text-[13px] font-bold @max-xl:order-last @max-xl:w-auto"
+							:class="member.is_active ? 'text-success-text' : 'text-muted'"
+						>
+							<span class="size-[9px] rounded-[3px]" :class="member.is_active ? 'bg-success' : 'bg-border-strong'" aria-hidden="true" />
+							{{ member.is_active ? copy.active : copy.deactivated }}
+						</span>
+
+						<span v-if="!selected" class="w-[140px] shrink-0 text-[13px] text-muted @max-3xl:hidden">{{ joined(member) }}</span>
+
+						<div class="flex w-10 shrink-0 justify-end">
+							<DropdownMenuRoot v-if="manageable(member)">
+								<DropdownMenuTrigger
+									:aria-label="fill(copy.actions, { name: member.name })"
+									:data-actions-for="member.id"
+									class="flex size-10 items-center justify-center rounded-nav text-muted hover:bg-surface-subtle hover:text-text"
 								>
-									<DropdownMenuItem
-										class="cursor-pointer rounded-nav px-3 py-2.5 text-[15px] text-text outline-none data-highlighted:bg-surface-subtle"
-										@select="setAccess({ member, isActive: !member.is_active })"
+									<MoreHorizontal class="size-5" aria-hidden="true" />
+								</DropdownMenuTrigger>
+								<DropdownMenuPortal>
+									<DropdownMenuContent
+										align="end"
+										:side-offset="6"
+										class="z-50 w-[200px] rounded-control border border-border bg-surface p-1.5 shadow-popover"
 									>
-										{{ member.is_active ? copy.deactivate : copy.activate }}
-									</DropdownMenuItem>
-									<DropdownMenuItem
-										class="cursor-pointer rounded-nav px-3 py-2.5 text-[15px] text-danger-text outline-none data-highlighted:bg-danger-soft"
-										@select="askRemove(member)"
-									>
-										{{ copy.remove }}
-									</DropdownMenuItem>
-								</DropdownMenuContent>
-							</DropdownMenuPortal>
-						</DropdownMenuRoot>
-					</div>
-				</li>
-			</ul>
+										<DropdownMenuItem
+											class="cursor-pointer rounded-nav px-3 py-2.5 text-[15px] text-text outline-none data-highlighted:bg-surface-subtle"
+											@select="setAccess({ member, isActive: !member.is_active })"
+										>
+											{{ member.is_active ? copy.deactivate : copy.activate }}
+										</DropdownMenuItem>
+										<DropdownMenuItem
+											class="cursor-pointer rounded-nav px-3 py-2.5 text-[15px] text-danger-text outline-none data-highlighted:bg-danger-soft"
+											@select="askRemove(member)"
+										>
+											{{ copy.remove }}
+										</DropdownMenuItem>
+									</DropdownMenuContent>
+								</DropdownMenuPortal>
+							</DropdownMenuRoot>
+						</div>
+					</li>
+				</ul>
+
+				<div v-if="hasNextPage" class="mt-4 flex justify-center">
+					<Button variant="secondary" :loading="isFetchingNextPage" @click="fetchNextPage()">{{ copy.loadMore }}</Button>
+				</div>
+			</div>
 
 			<MemberPanel
 				v-if="selected"
@@ -358,10 +365,6 @@ const { mutate: remove, isPending: removingNow } = useMutation({
 				@toggle-access="setAccess({ member: selected, isActive: !selected.is_active })"
 				@remove="askRemove(selected)"
 			/>
-		</div>
-
-		<div v-if="!isPending && !isError && hasNextPage" class="mt-4 flex justify-center">
-			<Button variant="secondary" :loading="isFetchingNextPage" @click="fetchNextPage()">{{ copy.loadMore }}</Button>
 		</div>
 
 		<ConfirmDialog
