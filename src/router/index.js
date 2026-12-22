@@ -56,6 +56,12 @@ export const router = createRouter({
 			meta: { requiresAuth: true, requiresVerified: true },
 		},
 		{
+			path: '/get-started',
+			name: 'get-started',
+			component: () => import('@/features/onboarding/GetStartedScreen.vue'),
+			meta: { requiresAuth: true, requiresVerified: true },
+		},
+		{
 			path: '/welcome',
 			name: 'welcome',
 			component: () => import('@/features/onboarding/CreateWorkspaceScreen.vue'),

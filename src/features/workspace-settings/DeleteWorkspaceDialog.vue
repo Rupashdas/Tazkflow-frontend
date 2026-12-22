@@ -38,7 +38,7 @@ async function destroy() {
 
 	forgetWorkspace(slug)
 	toast(fill(copy.done, { name }))
-	// The landing page opens another workspace, or the wizard when none is left.
+	// The landing page opens another workspace, or the join-or-create page when none is left.
 	await router.replace('/')
 }
 </script>

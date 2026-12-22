@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Plus } from 'lucide-vue-next'
 import Button from '@/ui/Button.vue'
@@ -10,7 +10,12 @@ import { workspaceCopy } from './copy'
 const copy = workspaceCopy.list
 const router = useRouter()
 const route = useRoute()
-const { data: workspaces, isPending, isError, refetch } = useWorkspaces()
+const { data: workspaces, isPending, isFetching, isError, refetch } = useWorkspaces()
+
+// With no workspace left there is nothing to list: join or create one instead.
+watchEffect(() => {
+	if (!isFetching.value && workspaces.value?.length === 0) router.replace({ path: '/get-started', query: route.query })
+})
 
 // Why they were sent here, if they were sent here.
 const issue = computed(() => {
@@ -43,20 +48,6 @@ const issue = computed(() => {
 			<div v-else-if="isError" class="mt-8 rounded-card border border-border bg-surface p-8 shadow-card">
 				<h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.errorTitle }}</h2>
 				<button class="mt-4 text-[15px] font-semibold text-accent-text" @click="refetch()">{{ copy.retry }}</button>
-			</div>
-
-			<div
-				v-else-if="workspaces && workspaces.length === 0"
-				class="mt-8 rounded-card border border-border bg-surface p-9 text-center shadow-card"
-			>
-				<h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.emptyTitle }}</h2>
-				<p class="mx-auto mt-2 max-w-[420px] text-secondary">{{ copy.emptyBody }}</p>
-				<div class="mt-6 flex justify-center">
-					<Button @click="router.push('/welcome')">
-						<Plus class="size-4" aria-hidden="true" />
-						{{ copy.create }}
-					</Button>
-				</div>
 			</div>
 
 			<template v-else>

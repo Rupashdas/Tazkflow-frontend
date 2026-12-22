@@ -1,4 +1,20 @@
 export const onboardingCopy = {
+	start: {
+		title: 'Join or create a workspace',
+		subtitle: 'You are not in a workspace yet.',
+		invitations: 'Your invitations',
+		invitedBy: '{name} invited you as {role}',
+		defaultRole: 'a member',
+		join: 'Join',
+		joinTo: 'Join {workspace}',
+		joinFailed: 'We could not join that workspace. Please try again.',
+		none: 'No invitations are waiting for this address. If your team already uses Tazkflow, ask them to invite {email}.',
+		errorTitle: 'We could not load your invitations',
+		retry: 'Try again',
+		create: 'Create a workspace',
+		signedInAs: 'Signed in as {email}',
+		signOut: 'Sign out',
+	},
 	steps: {
 		workspace: 'Workspace',
 		invite: 'Invite people',

@@ -1,7 +1,7 @@
 <script setup>
 /**
  * What "/" means, decided at runtime:
- *   no workspace yet   → the setup wizard
+ *   no workspace yet   → join or create one
  *   one or more        → the one they used last, else the first
  */
 import { onMounted, ref } from 'vue'
@@ -22,8 +22,8 @@ async function open() {
 		const list = await fetchWorkspaces()
 
 		if (list.length === 0) {
-			// Someone with no workspace has nothing to look at, so the wizard is home.
-			await router.replace('/welcome')
+			// Someone with no workspace has nothing to look at yet.
+			await router.replace('/get-started')
 			return
 		}
 

@@ -28,8 +28,6 @@ export const workspaceCopy = {
 		subtitle: 'Open one, or create another for a different team.',
 		open: 'Open',
 		owner: 'Owner',
-		emptyTitle: 'You are not in any workspace yet',
-		emptyBody: 'Create one to get started. You will be its owner.',
 		create: 'Create a workspace',
 		errorTitle: 'We could not load your workspaces',
 		retry: 'Try again',
