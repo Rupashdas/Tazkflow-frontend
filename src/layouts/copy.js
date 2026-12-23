@@ -4,7 +4,6 @@ export const layoutCopy = {
 		breadcrumb: 'Breadcrumb',
 		settings: 'Settings',
 		search: 'Search or jump to…',
-		searchShort: 'Search',
 	},
 	palette: {
 		title: 'Search or jump to',

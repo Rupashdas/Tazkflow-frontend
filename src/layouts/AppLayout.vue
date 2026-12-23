@@ -68,11 +68,6 @@ const crumbs = computed(() => {
 	return [{ label: copy.home }]
 })
 
-function openSearchFromDrawer() {
-	drawerOpen.value = false
-	paletteOpen.value = true
-}
-
 // Ctrl K (⌘K on a Mac) opens the palette from anywhere in the app.
 function onKeydown(event) {
 	if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
@@ -104,7 +99,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 		</aside>
 		<div v-else class="sticky top-0 flex h-screen shrink-0 self-start max-md:hidden">
 			<div class="h-full overflow-y-auto border-r border-divider bg-surface-subtle py-4">
-				<AppRail @search="paletteOpen = true" />
+				<AppRail />
 			</div>
 			<aside class="h-full w-[232px] overflow-y-auto border-r border-divider bg-sidebar px-3 py-4 max-lg:w-[208px]">
 				<SettingsNav />
@@ -132,7 +127,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 						<AppSidebar />
 					</div>
 					<div v-else class="flex h-full gap-1 pt-10">
-						<AppRail @search="openSearchFromDrawer" />
+						<AppRail />
 						<SettingsNav class="min-w-0 flex-1" />
 					</div>
 				</DialogContent>
