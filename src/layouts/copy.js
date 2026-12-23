@@ -13,6 +13,7 @@ export const layoutCopy = {
 		actions: 'Actions',
 		workspaces: 'Switch workspace',
 		invite: 'Invite people',
+		newProject: 'New project',
 		createWorkspace: 'Create a workspace',
 		empty: 'Nothing matches “{query}”.',
 		oneResult: '1 result',

@@ -38,3 +38,18 @@ export function useProject(id) {
 		},
 	})
 }
+
+/** The sidebar's short list: the eight newest projects, by name. "Projects" above it leads to the rest. */
+export function useProjectNav() {
+	const workspace = useWorkspaceStore()
+	const slug = computed(() => workspace.slug)
+
+	return useQuery({
+		queryKey: ['workspace', slug, 'projects', 'nav'],
+		enabled: computed(() => slug.value !== null),
+		queryFn: async () => {
+			const { data } = await api.get('/api/projects', { params: { per_page: 8 } })
+			return data.data.toSorted((a, b) => a.name.localeCompare(b.name))
+		},
+	})
+}

@@ -51,6 +51,16 @@ const everything = computed(() => [
 				},
 			]
 		: []),
+	...(can('projects.create')
+		? [
+				{
+					section: copy.actions,
+					label: copy.newProject,
+					icon: Plus,
+					run: () => router.push({ path: `/${workspace.slug}/projects`, query: { new: '1' } }),
+				},
+			]
+		: []),
 	{ section: copy.actions, label: copy.createWorkspace, icon: Plus, run: () => router.push('/welcome') },
 	...(workspaces.value ?? [])
 		.filter((w) => w.slug !== workspace.slug)

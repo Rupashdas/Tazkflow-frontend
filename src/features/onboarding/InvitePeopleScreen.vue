@@ -32,7 +32,7 @@ const roleOptions = computed(() =>
 )
 
 function finish() {
-	router.replace(`/${route.params.workspace}`)
+	router.replace(`/welcome/${route.params.workspace}/project`)
 }
 
 async function send() {

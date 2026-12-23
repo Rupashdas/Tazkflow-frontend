@@ -3,9 +3,9 @@ import { Check } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { onboardingCopy } from '@/features/onboarding/copy'
 
-const props = defineProps({ step: { type: Number, required: true } }) // 1 or 2
+defineProps({ step: { type: Number, required: true } }) // 1, 2 or 3
 const auth = useAuthStore()
-const copy = onboardingCopy.steps
+const steps = Object.values(onboardingCopy.steps)
 </script>
 
 <template>
@@ -22,28 +22,26 @@ const copy = onboardingCopy.steps
 		</header>
 
 		<div class="flex justify-center px-6 py-13 max-md:py-8">
-			<div class="w-full" :class="props.step === 1 ? 'max-w-[600px]' : 'max-w-[680px]'">
+			<div class="w-full" :class="step === 2 ? 'max-w-[680px]' : 'max-w-[600px]'">
 				<ol class="mb-8 flex items-center gap-3.5">
-					<li class="flex items-center gap-2.5">
-						<span
-							class="flex size-[30px] items-center justify-center rounded-full text-[14px] font-bold"
-							:class="props.step === 1 ? 'bg-accent text-accent-contrast' : 'bg-success-text text-page'"
-						>
-							<Check v-if="props.step === 2" class="size-4" aria-hidden="true" />
-							<template v-else>1</template>
-						</span>
-						<span class="text-[15px] font-semibold text-text">{{ copy.workspace }}</span>
-					</li>
-					<li class="h-0.5 flex-1" :class="props.step === 2 ? 'bg-accent' : 'bg-border-strong'" aria-hidden="true" />
-					<li class="flex items-center gap-2.5" :class="props.step === 2 ? '' : 'text-muted'">
-						<span
-							class="flex size-[30px] items-center justify-center rounded-full text-[14px] font-bold"
-							:class="props.step === 2 ? 'bg-accent text-accent-contrast' : 'border border-border-strong text-muted'"
-						>
-							2
-						</span>
-						<span class="text-[15px]" :class="props.step === 2 ? 'font-semibold text-text' : ''">{{ copy.invite }}</span>
-					</li>
+					<template v-for="(label, index) in steps" :key="label">
+						<li v-if="index > 0" class="h-0.5 flex-1" :class="step > index ? 'bg-accent' : 'bg-border-strong'" aria-hidden="true" />
+						<li class="flex items-center gap-2.5" :aria-current="step === index + 1 ? 'step' : undefined">
+							<span
+								class="flex size-[30px] items-center justify-center rounded-full text-[14px] font-bold"
+								:class="[
+									step === index + 1 ? 'bg-accent text-accent-contrast' : '',
+									step > index + 1 ? 'bg-success-text text-page' : '',
+									step < index + 1 ? 'border border-border-strong text-muted' : '',
+								]"
+							>
+								<Check v-if="step > index + 1" class="size-4" aria-hidden="true" />
+								<template v-else>{{ index + 1 }}</template>
+							</span>
+							<!-- On a phone three labels do not fit, so only the open step keeps its label. -->
+							<span class="text-[15px]" :class="step === index + 1 ? 'font-semibold text-text' : 'text-muted max-md:sr-only'">{{ label }}</span>
+						</li>
+					</template>
 				</ol>
 
 				<div class="rounded-card border border-border bg-surface p-9 shadow-popover max-md:p-6">

@@ -36,6 +36,7 @@ export const projectsCopy = {
 		close: 'Close',
 		submit: 'Create project',
 		failed: 'We could not create the project. Please try again.',
+		madeNotOpened: 'The project was created, but we could not open it. Close this and you will see it in the list.',
 	},
 	layout: {
 		tabsLabel: 'Project pages',

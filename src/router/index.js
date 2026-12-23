@@ -74,6 +74,12 @@ export const router = createRouter({
 			meta: { requiresAuth: true, requiresVerified: true },
 		},
 		{
+			path: '/welcome/:workspace/project',
+			name: 'welcome-project',
+			component: () => import('@/features/onboarding/FirstProjectScreen.vue'),
+			meta: { requiresAuth: true, requiresVerified: true },
+		},
+		{
 			path: '/invitations/:token',
 			name: 'invitation',
 			component: () => import('@/features/invitations/InvitationScreen.vue'),

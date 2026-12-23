@@ -36,6 +36,7 @@ const greeting = computed(() => fill(copy.greeting, { name: auth.user?.name?.spl
 				</div>
 				<h2 class="mt-5 text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.emptyTitle }}</h2>
 				<p class="mt-2 max-w-[620px] text-secondary">{{ copy.emptyBody }}</p>
+				<RouterLink :to="{ name: 'projects' }" class="mt-4 inline-block text-[15px] font-semibold text-accent-text">{{ copy.openProjects }}</RouterLink>
 			</div>
 		</template>
 	</div>

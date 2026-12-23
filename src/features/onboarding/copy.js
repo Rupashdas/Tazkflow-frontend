@@ -18,6 +18,18 @@ export const onboardingCopy = {
 	steps: {
 		workspace: 'Workspace',
 		invite: 'Invite people',
+		project: 'First project',
+	},
+	project: {
+		title: 'Start your first project',
+		subtitle: 'One piece of work with its own tasks, files and people.',
+		name: 'Project name',
+		nameHint: 'For example “Website redesign”.',
+		color: 'Colour',
+		later: "I'll do this later",
+		submit: 'Create project',
+		failed: 'We could not create the project. Please try again.',
+		madeNotOpened: 'Your project is ready, but we could not open it. Choose “I’ll do this later” — it is waiting for you under Projects.',
 	},
 	create: {
 		title: 'Create your workspace',
