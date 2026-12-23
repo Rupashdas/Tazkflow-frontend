@@ -21,7 +21,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* A borderless card on --canvas. The tone step alone is thin in the dark, so
+/* A borderless card on the page. The tone step alone is thin in the dark, so
  * there it keeps a faint edge. */
 :root[data-theme='dark'] .panel {
   border: 1px solid var(--border);

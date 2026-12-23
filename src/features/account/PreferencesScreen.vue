@@ -116,7 +116,7 @@ const timeFormats = ['12', '24'].map((value) => ({ value, label: copy.timeFormat
 		</div>
 		<p class="mt-2 text-secondary">{{ copy.subtitle }}</p>
 
-		<div class="mt-8 divide-y divide-divider rounded-card border border-border bg-surface shadow-card">
+		<div class="panel mt-8 divide-y divide-divider rounded-card bg-surface">
 			<div class="flex items-center justify-between gap-6 p-6 @max-xl:flex-col @max-xl:items-start">
 				<div>
 					<p id="appearance-label" class="text-[15px] font-semibold text-text">{{ copy.appearance }}</p>

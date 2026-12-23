@@ -45,7 +45,7 @@ const issue = computed(() => {
 				<div v-for="n in 2" :key="n" class="h-[84px] animate-pulse rounded-card bg-surface-subtle" />
 			</div>
 
-			<div v-else-if="isError" class="mt-8 rounded-card border border-border bg-surface p-8 shadow-card">
+			<div v-else-if="isError" class="panel mt-8 rounded-card bg-surface p-8">
 				<h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.errorTitle }}</h2>
 				<button class="mt-4 text-[15px] font-semibold text-accent-text" @click="refetch()">{{ copy.retry }}</button>
 			</div>
@@ -55,7 +55,7 @@ const issue = computed(() => {
 					<li
 						v-for="item in workspaces"
 						:key="item.slug"
-						class="flex items-center gap-5 rounded-card border border-border bg-surface p-5 shadow-card"
+						class="panel flex items-center gap-5 rounded-card bg-surface p-5"
 					>
 						<span
 							class="flex size-11 shrink-0 items-center justify-center rounded-control bg-accent-soft text-[15px] font-extrabold text-accent-soft-text"

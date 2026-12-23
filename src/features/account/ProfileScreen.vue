@@ -105,7 +105,7 @@ async function submit() {
 		<h1 class="text-[40px] leading-[1.05] font-extrabold tracking-[-0.035em] text-text max-md:text-[30px]">{{ copy.title }}</h1>
 		<p class="mt-2 text-secondary">{{ copy.subtitle }}</p>
 
-		<section class="mt-8 flex items-center gap-6 rounded-card border border-border bg-surface p-7 shadow-card @max-xl:flex-col @max-xl:items-start max-md:p-5">
+		<section class="panel mt-8 flex items-center gap-6 rounded-card bg-surface p-7 @max-xl:flex-col @max-xl:items-start max-md:p-5">
 			<Avatar :name="auth.user?.name" :src="auth.user?.avatar" size="lg" />
 			<div class="min-w-0 flex-1">
 				<p class="text-[15px] font-semibold text-text">{{ copy.photo }}</p>
@@ -123,7 +123,7 @@ async function submit() {
 			</div>
 		</section>
 
-		<form class="mt-6 rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5" @submit.prevent="submit">
+		<form class="panel mt-6 rounded-card bg-surface p-7 max-md:p-5" @submit.prevent="submit">
 			<p v-if="formError" class="mb-6 rounded-control bg-danger-soft px-4 py-3 text-[14px] text-danger-text" role="alert">
 				{{ formError }}
 			</p>

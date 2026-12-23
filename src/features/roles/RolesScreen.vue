@@ -39,7 +39,7 @@ const permissions = (role) =>
 			<div v-for="n in 3" :key="n" class="h-[72px] animate-pulse rounded-card bg-surface-subtle" />
 		</div>
 
-		<div v-else-if="isError" class="mt-8 rounded-card border border-border bg-surface p-8 shadow-card">
+		<div v-else-if="isError" class="panel mt-8 rounded-card bg-surface p-8">
 			<h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.errorTitle }}</h2>
 			<button class="mt-4 text-[15px] font-semibold text-accent-text" @click="refetch()">{{ copy.retry }}</button>
 		</div>

@@ -120,7 +120,7 @@ function clearSearch() {
 			<div v-for="n in 6" :key="n" class="h-[190px] animate-pulse rounded-card bg-surface-subtle" />
 		</div>
 
-		<div v-else-if="projects.isError.value" class="mt-6 rounded-card border border-border bg-surface p-8 shadow-card" role="alert">
+		<div v-else-if="projects.isError.value" class="panel mt-6 rounded-card bg-surface p-8" role="alert">
 			<h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.errorTitle }}</h2>
 			<button type="button" class="mt-4 text-[15px] font-semibold text-accent-text" @click="projects.refetch()">{{ copy.retry }}</button>
 		</div>

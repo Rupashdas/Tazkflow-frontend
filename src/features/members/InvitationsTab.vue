@@ -95,7 +95,7 @@ const when = (invitation) =>
 			<div v-for="n in 2" :key="n" class="h-16 animate-pulse rounded-card bg-surface-subtle" />
 		</div>
 
-		<div v-else-if="isError" class="rounded-card border border-border bg-surface p-8">
+		<div v-else-if="isError" class="panel rounded-card bg-surface p-8">
 			<h2 class="text-[20px] font-extrabold text-text">{{ copy.errorTitle }}</h2>
 			<button class="mt-4 text-[15px] font-bold text-accent-text" @click="refetch()">{{ copy.retry }}</button>
 		</div>

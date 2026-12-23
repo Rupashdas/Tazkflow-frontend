@@ -138,7 +138,7 @@ async function leave() {
 
 		<div v-if="isPending" class="mt-8 h-[220px] animate-pulse rounded-card bg-surface-subtle" />
 
-		<div v-else-if="isError" class="mt-8 rounded-card border border-border bg-surface p-8 shadow-card">
+		<div v-else-if="isError" class="panel mt-8 rounded-card bg-surface p-8">
 			<h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.errorTitle }}</h2>
 			<button class="mt-4 text-[15px] font-semibold text-accent-text" @click="refetch()">{{ copy.retry }}</button>
 		</div>
@@ -146,8 +146,8 @@ async function leave() {
 		<template v-else>
 			<!-- Two columns when there is room: what the workspace is on the left, what can be changed on the right. -->
 			<div class="mt-8 grid grid-cols-1 items-start gap-6 @5xl:grid-cols-2">
-				<section class="rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5">
-					<h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.detailsTitle }}</h2>
+				<section class="panel rounded-card bg-surface p-7 max-md:p-5">
+					<h2 class="text-[12px] font-extrabold tracking-[0.1em] uppercase text-muted">{{ copy.detailsTitle }}</h2>
 					<dl class="mt-5 grid grid-cols-[140px_1fr] gap-x-6 gap-y-4 text-[15px] @max-xl:grid-cols-1 @max-xl:gap-y-1">
 						<dt class="text-muted">{{ copy.name }}</dt>
 						<dd class="text-text @max-xl:mb-3">{{ workspace.name }}</dd>
@@ -162,7 +162,7 @@ async function leave() {
 
 				<div v-if="can('workspace.settings.manage')" class="flex flex-col gap-6">
 					<form
-						class="rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5"
+						class="panel rounded-card bg-surface p-7 max-md:p-5"
 						@submit.prevent="saveName"
 					>
 						<div class="flex items-end gap-3 @max-xl:flex-col @max-xl:items-stretch">
@@ -176,7 +176,7 @@ async function leave() {
 					</form>
 
 					<form
-						class="rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5"
+						class="panel rounded-card bg-surface p-7 max-md:p-5"
 						@submit.prevent="saveSlug"
 					>
 						<label for="workspace-slug" class="mb-2 block text-[14px] font-semibold text-text">{{ copy.url }}</label>
@@ -210,7 +210,7 @@ async function leave() {
 
 			<section class="mt-10">
 				<h2 class="text-[13px] font-bold text-danger-text">{{ copy.dangerTitle }}</h2>
-				<div class="mt-3 divide-y divide-divider rounded-card border border-danger-text/40 bg-surface shadow-card">
+				<div class="panel mt-3 divide-y divide-divider rounded-card bg-surface">
 					<div v-if="isOwner" class="flex items-center justify-between gap-6 p-6 @max-xl:flex-col @max-xl:items-start">
 						<div>
 							<p class="text-[15px] font-semibold text-text">{{ transferCopy.rowTitle }}</p>

@@ -24,7 +24,7 @@ const needed = computed(() => route.matched.map((record) => record.meta.capabili
 		<div class="@container mx-auto w-full min-w-0 max-w-[1200px] px-10 pt-8 pb-12 max-md:px-5 max-md:pt-5">
 			<div
 				v-if="needed && !ready && workspaceFailed"
-				class="rounded-card border border-border bg-surface p-9 shadow-card"
+				class="panel rounded-card bg-surface p-9"
 				role="alert"
 			>
 				<h1 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.loadFailedTitle }}</h1>
@@ -46,7 +46,7 @@ const needed = computed(() => route.matched.map((record) => record.meta.capabili
 
 			<div
 				v-else-if="needed && !can(needed)"
-				class="rounded-card border border-border bg-surface p-9 shadow-card"
+				class="panel rounded-card bg-surface p-9"
 				role="status"
 			>
 				<h1 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.noAccessTitle }}</h1>

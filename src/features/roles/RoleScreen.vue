@@ -175,7 +175,7 @@ async function destroy() {
 			<div class="h-[280px] animate-pulse rounded-card bg-surface-subtle" />
 		</div>
 
-		<div v-else-if="isError" class="mt-6 rounded-card border border-border bg-surface p-8 shadow-card">
+		<div v-else-if="isError" class="panel mt-6 rounded-card bg-surface p-8">
 			<h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">
 				{{ error?.response?.status === 404 ? copy.notFound : copy.errorTitle }}
 			</h2>
@@ -195,7 +195,7 @@ async function destroy() {
 
 			<form
 				v-if="editable"
-				class="mt-8 rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5"
+				class="panel mt-8 rounded-card bg-surface p-7 max-md:p-5"
 				@submit.prevent="saveLabel"
 			>
 				<div class="flex max-w-[640px] items-end gap-3 @max-xl:flex-col @max-xl:items-stretch">
@@ -208,8 +208,8 @@ async function destroy() {
 				</div>
 			</form>
 
-			<section :class="editable ? 'mt-6' : 'mt-8'" class="rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5">
-				<h2 ref="permissionsHeading" tabindex="-1" class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.permissions }}</h2>
+			<section :class="editable ? 'mt-6' : 'mt-8'" class="panel rounded-card bg-surface p-7 max-md:p-5">
+				<h2 ref="permissionsHeading" tabindex="-1" class="text-[12px] font-extrabold tracking-[0.1em] uppercase text-muted">{{ copy.permissions }}</h2>
 
 				<div v-if="modulesFailed" class="mt-4" role="alert">
 					<p class="text-secondary">{{ copy.permissionsLoadFailed }}</p>

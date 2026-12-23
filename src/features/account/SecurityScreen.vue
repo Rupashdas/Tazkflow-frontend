@@ -90,10 +90,10 @@ async function changePassword() {
 		<h1 class="text-[40px] leading-[1.05] font-extrabold tracking-[-0.035em] text-text max-md:text-[30px]">{{ copy.title }}</h1>
 		<p class="mt-2 text-secondary">{{ copy.subtitle }}</p>
 
-		<section class="mt-8 rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5">
+		<section class="panel mt-8 rounded-card bg-surface p-7 max-md:p-5">
 			<div class="flex items-center justify-between gap-4">
 				<div class="min-w-0">
-					<h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.emailTitle }}</h2>
+					<h2 class="text-[12px] font-extrabold tracking-[0.1em] uppercase text-muted">{{ copy.emailTitle }}</h2>
 					<p class="mt-1 truncate text-secondary">{{ auth.user?.email }}</p>
 				</div>
 				<Button variant="secondary" @click="emailDialogOpen = true">{{ copy.change }}</Button>
@@ -119,8 +119,8 @@ async function changePassword() {
 
 		<ChangeEmailDialog v-model:open="emailDialogOpen" />
 
-		<form class="mt-6 rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5" @submit.prevent="changePassword">
-			<h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.passwordTitle }}</h2>
+		<form class="panel mt-6 rounded-card bg-surface p-7 max-md:p-5" @submit.prevent="changePassword">
+			<h2 class="text-[12px] font-extrabold tracking-[0.1em] uppercase text-muted">{{ copy.passwordTitle }}</h2>
 
 			<p v-if="formError" class="mt-5 rounded-control bg-danger-soft px-4 py-3 text-[14px] text-danger-text" role="alert">
 				{{ formError }}

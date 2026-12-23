@@ -11,7 +11,6 @@
   --font-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --color-page: var(--page);
-  --color-canvas: var(--canvas);
   --color-sidebar: var(--sidebar);
   --color-surface: var(--surface);
   --color-surface-subtle: var(--surface-subtle);
@@ -78,13 +77,12 @@
 
 /* ---------- Light (default) ---------- */
 :root {
-  --page: #ffffff;
-  /* The backdrop the project pages put white cards on, because in light mode
-   * the page itself is white. */
-  --canvas: #f3f5fa;
+  --page: #f3f5fa;
   --sidebar: #f4f6fb;
   --surface: #ffffff;
-  --surface-subtle: #f3f5fa;
+  /* One step below the page, so a skeleton, a segmented track or the search
+   * box still reads when it sits straight on the page rather than in a card. */
+  --surface-subtle: #e9edf7;
   --surface-raised: #f6f8fd;
   --border: #e3e8f4;
   --border-strong: #d5dcea;
@@ -128,8 +126,6 @@
 /* Navy rather than grey, so the accent and role colours sit in the same family. */
 :root[data-theme='dark'] {
   --page: #0e1322;
-  /* Same as --page: it is already darker than --surface here. */
-  --canvas: #0e1322;
   --sidebar: #121a2d;
   --surface: #151c30;
   --surface-subtle: #1b2338;

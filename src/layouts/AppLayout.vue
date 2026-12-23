@@ -91,7 +91,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 		<!-- The icon rail, with the settings pages beside it in settings. A drawer below 768px. -->
 		<div class="sticky top-0 flex h-screen shrink-0 self-start max-md:hidden">
-			<div class="h-full overflow-y-auto border-r border-divider bg-surface-subtle py-4">
+			<div class="h-full overflow-y-auto border-r border-divider bg-page py-4">
 				<AppRail />
 			</div>
 			<aside

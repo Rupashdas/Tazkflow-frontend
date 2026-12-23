@@ -18,7 +18,7 @@ const due = computed(() => props.project.end_date && fill(copy.due, { date: form
 
 <template>
 	<!-- The name is the link; its ::after covers the card, so the whole card opens the project. -->
-	<article class="relative flex h-full flex-col rounded-card border border-border bg-surface p-5 shadow-card transition-shadow hover:shadow-popover">
+	<article class="panel relative flex h-full flex-col rounded-card bg-surface p-5 transition-shadow hover:shadow-popover">
 		<div class="flex items-start gap-3">
 			<ProjectMark :project="project" />
 			<div class="min-w-0 flex-1">

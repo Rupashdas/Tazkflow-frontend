@@ -133,7 +133,7 @@ const sheetAttrs = {
 			<p v-if="member.is_owner" class="mt-2 text-[14px] text-secondary">{{ copy.ownerNote }}</p>
 		</div>
 
-		<div v-if="!member.is_owner && (role || !member.role)" class="rounded-card bg-surface p-4 shadow-card">
+		<div v-if="!member.is_owner && (role || !member.role)" class="panel rounded-card bg-surface p-4">
 			<p class="mb-2 text-[14px] font-bold text-text">{{ fill(copy.canDo, { role: roleLabel }) }}</p>
 			<p v-if="!member.role" class="text-[14px] text-secondary">{{ copy.noRole }}</p>
 			<p v-else-if="role.is_admin" class="text-[14px] text-secondary">{{ copy.adminAll }}</p>
