@@ -59,6 +59,8 @@ export const projectsCopy = {
 	},
 	settings: {
 		noAccess: 'Only the project’s owners and admins can change its settings.',
+		basics: 'The basics',
+		properties: 'Properties',
 		name: 'Project name',
 		about: 'Description',
 		status: 'Status',

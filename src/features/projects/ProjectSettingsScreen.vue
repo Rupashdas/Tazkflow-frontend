@@ -136,42 +136,54 @@ async function remove() {
 </script>
 
 <template>
-	<div class="max-w-[720px]">
-		<p v-if="!project.me.can_manage" class="rounded-card border border-border bg-surface p-7 text-secondary shadow-card" role="status">{{ copy.noAccess }}</p>
+	<div>
+		<p v-if="!project.me.can_manage" class="panel flex flex-col rounded-card bg-surface p-7 text-secondary max-md:p-5" role="status">{{ copy.noAccess }}</p>
 
 		<template v-else>
-			<form v-if="!locked" class="flex flex-col gap-5 rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5" @submit.prevent="save">
-				<TextField v-model="form.name" :label="copy.name" autocomplete="off" :error="errors.name" />
-				<TextArea v-model="form.description" :label="copy.about" :rows="5" :error="errors.description" />
-				<div class="grid grid-cols-2 gap-5 max-md:grid-cols-1">
-					<div>
-						<p class="mb-2 text-[14px] font-bold text-text">{{ copy.status }}</p>
-						<SelectField v-model="form.status" :options="optionsOf(STATUSES)" :aria-label="copy.status" class="w-full" />
+			<!-- No items-start: the two panels stretch to the same height. -->
+			<form v-if="!locked" class="grid grid-cols-[1fr_440px] gap-4 max-xl:grid-cols-1" @submit.prevent="save">
+				<section class="panel flex flex-col rounded-card bg-surface p-7 max-md:p-5">
+					<h2 class="text-[12px] font-extrabold tracking-[0.1em] uppercase text-muted">{{ copy.basics }}</h2>
+					<div class="mt-4 flex flex-col gap-5">
+						<TextField v-model="form.name" :label="copy.name" autocomplete="off" :error="errors.name" />
+						<TextArea v-model="form.description" :label="copy.about" :rows="7" :error="errors.description" />
 					</div>
-					<div>
-						<p class="mb-2 text-[14px] font-bold text-text">{{ copy.priority }}</p>
-						<SelectField v-model="form.priority" :options="optionsOf(PRIORITIES)" :aria-label="copy.priority" class="w-full" />
+					<div class="mt-auto flex pt-5">
+						<Button type="submit" :loading="saving" :disabled="!dirty || form.name.trim() === ''">{{ copy.save }}</Button>
 					</div>
-					<TextField v-model="form.start_date" type="date" :label="copy.starts" :error="errors.start_date" />
-					<TextField v-model="form.end_date" type="date" :label="copy.ends" :error="errors.end_date" />
-				</div>
-				<TonePicker v-model="form.color" :label="copy.color" />
-				<div class="flex justify-end">
-					<Button type="submit" :loading="saving" :disabled="!dirty || form.name.trim() === ''">{{ copy.save }}</Button>
-				</div>
+				</section>
+
+				<section class="panel flex flex-col rounded-card bg-surface p-7 max-md:p-5">
+					<h2 class="text-[12px] font-extrabold tracking-[0.1em] uppercase text-muted">{{ copy.properties }}</h2>
+					<div class="mt-4 flex flex-col gap-5">
+						<div>
+							<p class="mb-2 text-[14px] font-bold text-text">{{ copy.status }}</p>
+							<SelectField v-model="form.status" :options="optionsOf(STATUSES)" :aria-label="copy.status" class="w-full" />
+						</div>
+						<div>
+							<p class="mb-2 text-[14px] font-bold text-text">{{ copy.priority }}</p>
+							<SelectField v-model="form.priority" :options="optionsOf(PRIORITIES)" :aria-label="copy.priority" class="w-full" />
+						</div>
+						<div class="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
+							<TextField v-model="form.start_date" type="date" :label="copy.starts" :error="errors.start_date" />
+							<TextField v-model="form.end_date" type="date" :label="copy.ends" :error="errors.end_date" />
+						</div>
+						<TonePicker v-model="form.color" :label="copy.color" />
+					</div>
+				</section>
 			</form>
 
-			<section :class="locked ? '' : 'mt-10'">
-				<h2 ref="dangerHeading" tabindex="-1" class="text-[13px] font-bold text-danger-text outline-none">{{ copy.dangerTitle }}</h2>
-				<div class="mt-3 divide-y divide-divider rounded-card border border-danger-text/40 bg-surface shadow-card">
-					<div class="flex items-center justify-between gap-6 p-6 max-md:flex-col max-md:items-start">
+			<section class="panel flex flex-col rounded-card bg-surface p-7 max-md:p-5" :class="locked ? '' : 'mt-4'">
+				<h2 ref="dangerHeading" tabindex="-1" class="text-[12px] font-extrabold tracking-[0.1em] uppercase text-danger-text outline-none">{{ copy.dangerTitle }}</h2>
+				<div class="mt-4 divide-y divide-divider">
+					<div class="flex items-center justify-between gap-6 py-4 first:pt-0 last:pb-0 max-md:flex-col max-md:items-start">
 						<div>
 							<p class="font-semibold text-text">{{ locked ? copy.unarchiveTitle : copy.archiveTitle }}</p>
 							<p class="mt-1 text-[14px] text-muted">{{ locked ? copy.unarchiveBody : copy.archiveBody }}</p>
 						</div>
 						<Button variant="secondary" :loading="archiving" :disabled="saving" @click="toggleArchive">{{ locked ? copy.unarchive : copy.archive }}</Button>
 					</div>
-					<div v-if="project.me.role === 'owner'" class="flex items-center justify-between gap-6 p-6 max-md:flex-col max-md:items-start">
+					<div v-if="project.me.role === 'owner'" class="flex items-center justify-between gap-6 py-4 first:pt-0 last:pb-0 max-md:flex-col max-md:items-start">
 						<div>
 							<p class="font-semibold text-text">{{ copy.deleteTitle }}</p>
 							<p class="mt-1 text-[14px] text-muted">{{ copy.deleteBody }}</p>

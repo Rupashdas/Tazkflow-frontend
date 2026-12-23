@@ -113,9 +113,9 @@ async function remove() {
 </script>
 
 <template>
-	<section class="rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5">
+	<section class="panel flex flex-col rounded-card bg-surface p-7 max-md:p-5">
 		<div class="flex items-center justify-between gap-3">
-			<h2 ref="heading" tabindex="-1" class="text-[20px] font-extrabold tracking-[-0.02em] text-text outline-none">{{ copy.title }}</h2>
+			<h2 ref="heading" tabindex="-1" class="text-[12px] font-extrabold tracking-[0.1em] uppercase text-muted outline-none">{{ copy.title }}</h2>
 			<Button v-if="editable" variant="secondary" @click="addOpen = true">
 				<UserPlus class="size-[18px]" aria-hidden="true" />
 				{{ copy.add }}

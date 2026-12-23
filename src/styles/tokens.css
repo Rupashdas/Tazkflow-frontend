@@ -11,6 +11,7 @@
   --font-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --color-page: var(--page);
+  --color-canvas: var(--canvas);
   --color-sidebar: var(--sidebar);
   --color-surface: var(--surface);
   --color-surface-subtle: var(--surface-subtle);
@@ -78,6 +79,9 @@
 /* ---------- Light (default) ---------- */
 :root {
   --page: #ffffff;
+  /* The backdrop the project pages put white cards on, because in light mode
+   * the page itself is white. */
+  --canvas: #f3f5fa;
   --sidebar: #f4f6fb;
   --surface: #ffffff;
   --surface-subtle: #f3f5fa;
@@ -124,6 +128,8 @@
 /* Navy rather than grey, so the accent and role colours sit in the same family. */
 :root[data-theme='dark'] {
   --page: #0e1322;
+  /* Same as --page: it is already darker than --surface here. */
+  --canvas: #0e1322;
   --sidebar: #121a2d;
   --surface: #151c30;
   --surface-subtle: #1b2338;

@@ -21,6 +21,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* A borderless card on --canvas. The tone step alone is thin in the dark, so
+ * there it keeps a faint edge. */
+:root[data-theme='dark'] .panel {
+  border: 1px solid var(--border);
+}
+
 /* One focus ring for the whole app, in the accent colour, visible on every
  * palette. Keyboard users need it; mouse clicks do not show it. */
 :focus-visible {
