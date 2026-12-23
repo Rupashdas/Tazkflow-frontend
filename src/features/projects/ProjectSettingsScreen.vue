@@ -1,12 +1,15 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useQueryClient } from '@tanstack/vue-query'
 import Button from '@/ui/Button.vue'
+import ConfirmDialog from '@/ui/ConfirmDialog.vue'
 import SelectField from '@/ui/SelectField.vue'
 import TextArea from '@/ui/TextArea.vue'
 import TextField from '@/ui/TextField.vue'
 import TonePicker from '@/ui/TonePicker.vue'
 import { api, endsSession, errorMessage, fieldErrors } from '@/lib/api'
+import { fill } from '@/lib/fill'
 import { toast } from '@/lib/toast'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import { optionsOf, PRIORITIES, STATUSES } from './labels'
@@ -16,6 +19,7 @@ const props = defineProps({ project: { type: Object, required: true } })
 const copy = projectsCopy.settings
 const queryClient = useQueryClient()
 const workspace = useWorkspaceStore()
+const router = useRouter()
 
 const locked = computed(() => props.project.archived_at !== null)
 
@@ -75,6 +79,60 @@ async function save() {
 		saving.value = false
 	}
 }
+
+const archiving = ref(false)
+
+async function toggleArchive() {
+	const action = locked.value ? 'unarchive' : 'archive'
+	archiving.value = true
+	try {
+		const { data } = await api.post(`/api/projects/${props.project.id}/${action}`)
+		remember(data.data)
+		toast(action === 'archive' ? copy.archived : copy.unarchived)
+	} catch (error) {
+		if (endsSession(error)) return
+		toast(errorMessage(error, copy.dangerFailed), 'error')
+		// Refused means this screen is behind: the project is gone, or this person
+		// is no longer allowed to do it. Refetch, so it stops offering what is
+		// refused — the same thing save() does with an error that names no field.
+		queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'projects', props.project.id] })
+	} finally {
+		archiving.value = false
+	}
+}
+
+const deleteOpen = ref(false)
+const deleting = ref(false)
+const deleteError = ref('')
+
+// Back to the button that opened the dialog, or to the heading when that button
+// is gone (they stopped being an owner meanwhile).
+const dangerHeading = ref(null)
+const returnFocus = () => document.querySelector('[data-delete-project]') || dangerHeading.value
+
+async function remove() {
+	deleting.value = true
+	try {
+		await api.delete(`/api/projects/${props.project.id}`)
+	} catch (error) {
+		deleting.value = false
+		if (endsSession(error)) return
+		// Esc, the X and the overlay close the dialog while this is in flight.
+		// The message has nowhere to show then, so it is said out loud instead.
+		const said = errorMessage(error, copy.dangerFailed)
+		if (deleteOpen.value) deleteError.value = said
+		else toast(said, 'error')
+		// Same reason as above: a refusal means what is on screen is out of date.
+		queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'projects', props.project.id] })
+		return
+	}
+	// Leave first: refreshing while still here would ask for a project that is gone.
+	// Someone who has already gone elsewhere is left where they are.
+	if (router.currentRoute.value.params.project === String(props.project.id)) await router.replace(`/${workspace.slug}/projects`)
+	queryClient.removeQueries({ queryKey: ['workspace', workspace.slug, 'projects', props.project.id] })
+	queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'projects'] })
+	toast(copy.deleted)
+}
 </script>
 
 <template>
@@ -102,6 +160,39 @@ async function save() {
 					<Button type="submit" :loading="saving" :disabled="!dirty || form.name.trim() === ''">{{ copy.save }}</Button>
 				</div>
 			</form>
+
+			<section :class="locked ? '' : 'mt-10'">
+				<h2 ref="dangerHeading" tabindex="-1" class="text-[13px] font-bold text-danger-text outline-none">{{ copy.dangerTitle }}</h2>
+				<div class="mt-3 divide-y divide-divider rounded-card border border-danger-text/40 bg-surface shadow-card">
+					<div class="flex items-center justify-between gap-6 p-6 max-md:flex-col max-md:items-start">
+						<div>
+							<p class="font-semibold text-text">{{ locked ? copy.unarchiveTitle : copy.archiveTitle }}</p>
+							<p class="mt-1 text-[14px] text-muted">{{ locked ? copy.unarchiveBody : copy.archiveBody }}</p>
+						</div>
+						<Button variant="secondary" :loading="archiving" :disabled="saving" @click="toggleArchive">{{ locked ? copy.unarchive : copy.archive }}</Button>
+					</div>
+					<div v-if="project.me.role === 'owner'" class="flex items-center justify-between gap-6 p-6 max-md:flex-col max-md:items-start">
+						<div>
+							<p class="font-semibold text-text">{{ copy.deleteTitle }}</p>
+							<p class="mt-1 text-[14px] text-muted">{{ copy.deleteBody }}</p>
+						</div>
+						<Button variant="danger" data-delete-project :disabled="saving || archiving" @click="deleteError = ''; deleteOpen = true">{{ copy.delete }}</Button>
+					</div>
+				</div>
+			</section>
+
+			<ConfirmDialog
+				v-model:open="deleteOpen"
+				:title="fill(copy.deleteConfirm, { name: project.name })"
+				:body="copy.deleteBody"
+				:confirm-label="copy.delete"
+				:cancel-label="copy.cancel"
+				:close-label="copy.close"
+				:loading="deleting"
+				:error="deleteError"
+				:return-focus="returnFocus"
+				@confirm="remove"
+			/>
 		</template>
 	</div>
 </template>
