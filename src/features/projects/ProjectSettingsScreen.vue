@@ -14,6 +14,7 @@ import { toast } from '@/lib/toast'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import { optionsOf, PRIORITIES, STATUSES } from './labels'
 import { projectsCopy } from './copy'
+import TimelineField from './TimelineField.vue'
 
 const props = defineProps({ project: { type: Object, required: true } })
 const copy = projectsCopy.settings
@@ -172,10 +173,7 @@ async function remove() {
 							<p class="mb-2 text-[14px] font-bold text-text">{{ copy.priority }}</p>
 							<SelectField v-model="form.priority" :options="optionsOf(PRIORITIES)" :aria-label="copy.priority" class="w-full" />
 						</div>
-						<div class="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
-							<TextField v-model="form.start_date" type="date" :label="copy.starts" :error="errors.start_date" />
-							<TextField v-model="form.end_date" type="date" :label="copy.ends" :error="errors.end_date" />
-						</div>
+						<TimelineField v-model:start="form.start_date" v-model:end="form.end_date" :label="copy.timeline" :status="form.status" :error="errors.start_date || errors.end_date" />
 						<TonePicker v-model="form.color" :label="copy.color" />
 					</div>
 				</section>

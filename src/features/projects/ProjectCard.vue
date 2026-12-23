@@ -1,12 +1,13 @@
 <script setup>
 import { computed } from 'vue'
-import { CalendarClock, TriangleAlert } from 'lucide-vue-next'
+import { CalendarClock, InfinityIcon, TriangleAlert } from 'lucide-vue-next'
 import { fill } from '@/lib/fill'
 import { formatDay } from '@/lib/intl'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import AvatarStack from '@/ui/AvatarStack.vue'
 import ProjectMark from './ProjectMark.vue'
 import StatusBadge from './StatusBadge.vue'
+import { isOngoing } from './labels'
 import { projectsCopy } from './copy'
 
 const props = defineProps({ project: { type: Object, required: true } })
@@ -14,6 +15,7 @@ const copy = projectsCopy.card
 const workspace = useWorkspaceStore()
 
 const due = computed(() => props.project.end_date && fill(copy.due, { date: formatDay(props.project.end_date) }))
+const ongoing = computed(() => isOngoing(props.project))
 </script>
 
 <template>
@@ -38,6 +40,10 @@ const due = computed(() => props.project.end_date && fill(copy.due, { date: form
 				<CalendarClock v-else class="size-4" aria-hidden="true" />
 				<span v-if="project.at_risk" class="sr-only">{{ copy.atRisk }}</span>
 				{{ due }}
+			</span>
+			<span v-else-if="ongoing" class="flex items-center gap-1.5 text-[13px] text-muted">
+				<InfinityIcon class="size-4" aria-hidden="true" />
+				{{ copy.ongoing }}
 			</span>
 		</div>
 	</article>

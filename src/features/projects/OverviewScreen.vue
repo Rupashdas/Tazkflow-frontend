@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { formatDay } from '@/lib/intl'
 import ProjectPeople from './ProjectPeople.vue'
-import { PRIORITIES, STATUSES } from './labels'
+import { isOngoing, PRIORITIES, STATUSES } from './labels'
 import { projectsCopy } from './copy'
 
 const props = defineProps({ project: { type: Object, required: true } })
@@ -12,7 +12,7 @@ const facts = computed(() => [
 	{ label: copy.status, value: STATUSES[props.project.status].label },
 	{ label: copy.priority, value: PRIORITIES[props.project.priority].label },
 	{ label: copy.starts, value: props.project.start_date ? formatDay(props.project.start_date) : copy.notSet },
-	{ label: copy.ends, value: props.project.end_date ? formatDay(props.project.end_date) : copy.notSet },
+	{ label: copy.ends, value: props.project.end_date ? formatDay(props.project.end_date) : isOngoing(props.project) ? copy.ongoing : copy.notSet },
 ])
 </script>
 

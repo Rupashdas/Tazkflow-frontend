@@ -28,3 +28,11 @@ const ROLES = Object.keys(ROLE_LABELS)
 
 /** The roles someone may hand out: their own and everything below it. */
 export const rolesUpTo = (role) => ROLES.slice(ROLES.indexOf(role)).map((value) => ({ value, ...ROLE_LABELS[value] }))
+
+/**
+ * A start and no end is work that never finishes. Inferred, not stored.
+ * Finished and archived projects are left out, the same way isAtRisk leaves
+ * them out on the server: "Completed" beside "Ongoing" contradicts itself.
+ */
+export const isOngoing = ({ start_date, end_date, status, archived_at }) =>
+	Boolean(start_date) && !end_date && status !== 'completed' && !archived_at
