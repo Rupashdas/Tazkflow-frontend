@@ -1,18 +1,35 @@
 <script setup>
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import { FolderKanban, Home, Settings } from 'lucide-vue-next'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import { workspaceCopy } from '@/features/workspaces/copy'
 import WorkspaceSwitcher from '@/features/workspaces/WorkspaceSwitcher.vue'
 import UserMenu from './UserMenu.vue'
+import { isSettingsPath } from './inSettings'
 
 /**
- * The main menu folded to icons, each with its name under it, while a section
- * such as Settings uses the room beside it. It carries the same places as the
- * full sidebar, so entering settings never takes a destination away. Searching
- * is not one of them: the top bar's own button is on these pages too.
+ * The main menu: icons with their names under them, on every page. Settings
+ * pages put their own nav beside it (SettingsNav). Searching is not here: the
+ * top bar's own button is on every page.
  */
 const copy = workspaceCopy.shell
 const workspace = useWorkspaceStore()
+const route = useRoute()
+
+const onHome = computed(() => route.name === 'home')
+const onSettings = computed(() => isSettingsPath(route.path))
+
+/**
+ * Whether a project's own pages count as "Projects". Vue Router cannot answer
+ * this: `projects` and `projects/:project` are sibling route records, not one
+ * inside the other, so neither active-class nor exact-active-class matches
+ * across them and the rail would show nothing selected on a project page.
+ */
+const inProjects = computed(() => {
+	const base = `/${workspace.slug}/projects`
+	return route.path === base || route.path.startsWith(`${base}/`)
+})
 
 const itemClass =
 	'group flex w-full flex-col items-center gap-1 rounded-nav py-1.5 text-[12px] font-bold text-secondary hover:text-text'
@@ -20,33 +37,45 @@ const currentClass =
 	'group flex w-full flex-col items-center gap-1 rounded-nav py-1.5 text-[12px] font-bold text-accent-text'
 const iconClass =
 	'flex size-10 items-center justify-center rounded-nav group-hover:bg-border/60'
+const currentIconClass = 'flex size-10 items-center justify-center rounded-nav bg-surface shadow-card'
 </script>
 
 <template>
 	<div class="flex h-full w-[72px] flex-col items-center gap-4 px-1.5">
-		<WorkspaceSwitcher compact />
+		<WorkspaceSwitcher />
 
 		<nav :aria-label="copy.menu" class="flex w-full flex-col gap-1">
-			<RouterLink :to="`/${workspace.slug}`" :class="itemClass">
-				<span :class="iconClass"><Home class="size-5" aria-hidden="true" /></span>
+			<RouterLink :to="`/${workspace.slug}`" :class="onHome ? currentClass : itemClass">
+				<span :class="onHome ? currentIconClass : iconClass"><Home class="size-5" aria-hidden="true" /></span>
 				{{ copy.home }}
 			</RouterLink>
-			<RouterLink :to="`/${workspace.slug}/projects`" :class="itemClass">
-				<span :class="iconClass"><FolderKanban class="size-5" aria-hidden="true" /></span>
+			<!-- aria-current by hand: a project's own pages are under Projects, but Vue Router sees sibling records. -->
+			<RouterLink
+				:to="`/${workspace.slug}/projects`"
+				:class="inProjects ? currentClass : itemClass"
+				:aria-current="inProjects ? 'page' : undefined"
+			>
+				<span :class="inProjects ? currentIconClass : iconClass">
+					<FolderKanban class="size-5" aria-hidden="true" />
+				</span>
 				{{ copy.projects }}
 			</RouterLink>
 		</nav>
 
-		<!-- Settings sits low, above the person, as it does in the full sidebar.
-		     Always "open" here: the rail only shows while a settings page is. -->
+		<!-- Settings is used now and then, not every day: it sits low, above the person. -->
 		<div class="mt-auto flex w-full flex-col items-center gap-2">
-			<RouterLink :to="`/${workspace.slug}/settings`" :class="currentClass" aria-current="page">
-				<span class="flex size-10 items-center justify-center rounded-nav bg-surface shadow-card">
+			<!-- aria-current by hand: account pages count as Settings and are not under its route. -->
+			<RouterLink
+				:to="`/${workspace.slug}/settings`"
+				:class="onSettings ? currentClass : itemClass"
+				:aria-current="onSettings ? 'page' : undefined"
+			>
+				<span :class="onSettings ? currentIconClass : iconClass">
 					<Settings class="size-5" aria-hidden="true" />
 				</span>
 				{{ copy.settings }}
 			</RouterLink>
-			<UserMenu compact />
+			<UserMenu />
 		</div>
 	</div>
 </template>

@@ -18,11 +18,11 @@ export const workspaceCopy = {
 	},
 	switcher: {
 		label: 'Switch workspace',
+		owner: 'Owner',
 		others: 'Your workspaces',
 		onlyOne: 'This is your only workspace.',
 		loadFailed: 'We could not load your workspaces.',
 		retry: 'Try again',
-		owner: 'Owner',
 		seeAll: 'See all workspaces',
 		create: 'Create a workspace',
 	},

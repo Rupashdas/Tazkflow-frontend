@@ -5,7 +5,7 @@ import { useWorkspaces } from '@/features/workspaces/queries'
 import { layoutCopy } from './copy'
 
 /**
- * The settings pages, grouped as the sidebar shows them. The sidebar and the
+ * The settings pages, grouped as SettingsNav shows them. That nav and the
  * Ctrl K palette both read this one list, so a page a person may not open is
  * missing from both, and a group with nothing left in it is not shown.
  */

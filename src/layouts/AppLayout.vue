@@ -5,11 +5,11 @@ import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } f
 import { ChevronRight, Menu, Search, X } from 'lucide-vue-next'
 import { workspaceCopy } from '@/features/workspaces/copy'
 import { useProject } from '@/features/projects/queries'
-import AppSidebar from './AppSidebar.vue'
 import AppRail from './AppRail.vue'
 import SettingsNav from './SettingsNav.vue'
 import CommandPalette from './CommandPalette.vue'
 import { useNavGroups } from './useNavGroups'
+import { isSettingsPath } from './inSettings'
 import { layoutCopy } from './copy'
 
 const copy = workspaceCopy.shell
@@ -21,9 +21,8 @@ const { data: project } = useProject(computed(() => route.params.project))
 const drawerOpen = ref(false)
 const main = ref(null)
 
-// On a settings page the main menu folds to an icon rail and the settings
-// pages take the room beside it.
-const inSettings = computed(() => /^\/[^/]+\/(account|settings)(\/|$)/.test(route.path))
+// A settings page adds the settings pages' own nav beside the main menu.
+const inSettings = computed(() => isSettingsPath(route.path))
 const paletteOpen = ref(false)
 
 // Picking a page in the drawer should show the page, not leave the drawer over it.
@@ -90,18 +89,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 			{{ layoutCopy.skipToContent }}
 		</a>
 
-		<!-- 260px on desktop, narrower below 1024px, a drawer below 768px. In settings: rail + settings pages. -->
-		<aside
-			v-if="!inSettings"
-			class="sticky top-0 h-screen w-[260px] shrink-0 self-start overflow-y-auto border-r border-divider bg-sidebar px-3.5 py-5 max-lg:w-[232px] max-md:hidden"
-		>
-			<AppSidebar />
-		</aside>
-		<div v-else class="sticky top-0 flex h-screen shrink-0 self-start max-md:hidden">
+		<!-- The icon rail, with the settings pages beside it in settings. A drawer below 768px. -->
+		<div class="sticky top-0 flex h-screen shrink-0 self-start max-md:hidden">
 			<div class="h-full overflow-y-auto border-r border-divider bg-surface-subtle py-4">
 				<AppRail />
 			</div>
-			<aside class="h-full w-[232px] overflow-y-auto border-r border-divider bg-sidebar px-3 py-4 max-lg:w-[208px]">
+			<aside
+				v-if="inSettings"
+				class="h-full w-[232px] overflow-y-auto border-r border-divider bg-sidebar px-3 py-4 max-lg:w-[208px]"
+			>
 				<SettingsNav />
 			</aside>
 		</div>
@@ -112,23 +108,23 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 				<DialogContent
 					:aria-describedby="undefined"
 					class="fixed inset-y-0 left-0 z-50 max-w-[88vw] overflow-y-auto bg-sidebar py-5 shadow-popover md:hidden"
-					:class="inSettings ? 'w-[320px] px-2' : 'w-[288px] px-3.5'"
+					:class="inSettings ? 'w-[320px] px-2' : 'w-[72px]'"
 				>
 					<DialogTitle class="sr-only">{{ copy.menu }}</DialogTitle>
+					<!-- right-4 without the settings list: it puts the X on the rail's own
+					     centre line, above the stack of icons, instead of 4px beside it. -->
 					<button
 						type="button"
 						:aria-label="copy.closeMenu"
-						class="absolute top-3 right-3 flex size-10 items-center justify-center rounded-nav text-secondary hover:bg-border/60 hover:text-text"
+						class="absolute top-3 flex size-10 items-center justify-center rounded-nav text-secondary hover:bg-border/60 hover:text-text"
+						:class="inSettings ? 'right-3' : 'right-4'"
 						@click="drawerOpen = false"
 					>
 						<X class="size-5" aria-hidden="true" />
 					</button>
-					<div v-if="!inSettings" class="h-full pt-10">
-						<AppSidebar />
-					</div>
-					<div v-else class="flex h-full gap-1 pt-10">
+					<div class="flex h-full gap-1 pt-10">
 						<AppRail />
-						<SettingsNav class="min-w-0 flex-1" />
+						<SettingsNav v-if="inSettings" class="min-w-0 flex-1" />
 					</div>
 				</DialogContent>
 			</DialogPortal>

@@ -6,7 +6,7 @@ import { useCan } from '@/features/workspaces/useCan'
 import { useCurrentWorkspace } from '@/features/workspaces/queries'
 import { layoutCopy } from './copy'
 
-/** The frame of every settings page. Its nav lives in the app sidebar (AppSidebar). */
+/** The frame of every settings page. Its nav is SettingsNav, beside the rail. */
 const copy = layoutCopy.settings
 const workspace = useWorkspaceStore()
 const route = useRoute()

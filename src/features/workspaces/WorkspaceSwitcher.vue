@@ -10,14 +10,11 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from 'reka-ui'
-import { ChevronsUpDown, Plus } from 'lucide-vue-next'
+import { Plus } from 'lucide-vue-next'
 import { useWorkspaces } from './queries'
 import { initials } from '@/lib/initials'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import { workspaceCopy } from './copy'
-
-// compact: just the workspace's square mark, for the icon rail.
-defineProps({ compact: { type: Boolean, default: false } })
 
 const copy = workspaceCopy.switcher
 const router = useRouter()
@@ -33,38 +30,36 @@ const failed = computed(() => !workspaces.value && errorUpdateCount.value > 0)
 <template>
 	<DropdownMenuRoot>
 		<DropdownMenuTrigger
-			v-if="compact"
 			:aria-label="`${copy.label}: ${current?.name ?? ''}`"
 			class="flex size-11 items-center justify-center rounded-control bg-accent text-[16px] font-extrabold text-accent-contrast hover:brightness-110"
 		>
 			{{ current ? initials(current.name) : '·' }}
 		</DropdownMenuTrigger>
-		<DropdownMenuTrigger
-			v-else
-			:aria-label="copy.label"
-			class="flex w-full items-center gap-3 rounded-control bg-surface p-2.5 text-left shadow-card hover:bg-surface-raised"
-		>
-			<span
-				class="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-accent text-[16px] font-extrabold text-accent-contrast"
-			>
-				{{ current ? initials(current.name) : '·' }}
-			</span>
-			<span class="min-w-0 flex-1">
-				<span class="block truncate text-[15px] font-extrabold text-text">{{ current?.name ?? '…' }}</span>
-				<span class="block truncate text-[13px] text-muted">
-					{{ current?.is_owner ? copy.owner : (current?.role?.label ?? '') }}
-				</span>
-			</span>
-			<ChevronsUpDown class="size-4 shrink-0 text-icon-muted" aria-hidden="true" />
-		</DropdownMenuTrigger>
-
 		<DropdownMenuPortal>
 			<DropdownMenuContent
 				align="start"
-				:side="compact ? 'right' : 'bottom'"
+				side="right"
 				:side-offset="6"
 				class="z-50 w-[260px] rounded-control border border-border bg-surface p-2 shadow-popover"
 			>
+				<!-- The trigger is a two-letter square now, so this menu is the only place
+				     that can say which workspace is open and what the person is in it. -->
+				<div class="flex items-center gap-3 px-3 py-2">
+					<span
+						class="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-accent text-[16px] font-extrabold text-accent-contrast"
+					>
+						{{ current ? initials(current.name) : '·' }}
+					</span>
+					<span class="min-w-0 flex-1">
+						<span class="block truncate text-[15px] font-extrabold text-text">{{ current?.name ?? '…' }}</span>
+						<span class="block truncate text-[13px] text-muted">
+							{{ current?.is_owner ? copy.owner : (current?.role?.label ?? '') }}
+						</span>
+					</span>
+				</div>
+
+				<DropdownMenuSeparator class="my-2 h-px bg-divider" />
+
 				<DropdownMenuLabel class="px-3 py-2 text-[13px] font-bold text-muted">
 					{{ copy.others }}
 				</DropdownMenuLabel>

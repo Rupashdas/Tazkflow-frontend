@@ -2,7 +2,7 @@
 import { useNavGroups } from './useNavGroups'
 import { layoutCopy } from './copy'
 
-/** The settings pages, beside the folded main menu while a settings page is open. */
+/** The settings pages, listed beside the rail while a settings page is open. */
 const copy = layoutCopy.topBar
 const groups = useNavGroups()
 
