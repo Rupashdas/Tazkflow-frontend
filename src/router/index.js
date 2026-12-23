@@ -103,6 +103,11 @@ export const router = createRouter({
 							name: 'project-overview',
 							component: () => import('@/features/projects/OverviewScreen.vue'),
 						},
+						{
+							path: 'settings',
+							name: 'project-settings',
+							component: () => import('@/features/projects/ProjectSettingsScreen.vue'),
+						},
 					],
 				},
 				{

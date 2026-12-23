@@ -39,7 +39,7 @@ export const projectsCopy = {
 	},
 	layout: {
 		tabsLabel: 'Project pages',
-		tabs: { overview: 'Overview' },
+		tabs: { overview: 'Overview', settings: 'Settings' },
 		archived: 'This project is archived. You can read it, but nothing in it can change.',
 		missingTitle: 'We could not find that project',
 		missingBody: 'It may have been deleted, or you are not in it.',
@@ -55,5 +55,18 @@ export const projectsCopy = {
 		starts: 'Starts',
 		ends: 'Ends',
 		notSet: 'Not set',
+	},
+	settings: {
+		noAccess: 'Only the project’s owners and admins can change its settings.',
+		name: 'Project name',
+		about: 'Description',
+		status: 'Status',
+		priority: 'Priority',
+		starts: 'Start date',
+		ends: 'End date',
+		color: 'Colour',
+		save: 'Save changes',
+		saved: 'Project saved',
+		failed: 'We could not save the project. Please try again.',
 	},
 }

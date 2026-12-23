@@ -12,3 +12,6 @@ export const PRIORITIES = {
 	medium: { label: 'Medium', tone: 'sky' },
 	low: { label: 'Low', tone: 'slate' },
 }
+
+/** For SelectField. */
+export const optionsOf = (labels) => Object.entries(labels).map(([value, { label }]) => ({ value, label }))

@@ -16,7 +16,10 @@ const workspace = useWorkspaceStore()
 const { data: project, isPending, isError, error, refetch } = useProject(computed(() => route.params.project))
 
 const missing = computed(() => error.value?.response?.status === 404)
-const tabs = computed(() => [{ name: 'project-overview', label: copy.tabs.overview }])
+const tabs = computed(() => [
+	{ name: 'project-overview', label: copy.tabs.overview },
+	...(project.value?.me.can_manage ? [{ name: 'project-settings', label: copy.tabs.settings }] : []),
+])
 </script>
 
 <template>
