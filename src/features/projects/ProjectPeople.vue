@@ -46,6 +46,20 @@ const editable = computed(() => props.project.me.can_manage && !props.project.ar
 const mayManage = (person) => editable.value && (person.role !== 'owner' || props.project.me.role === 'owner')
 const isMe = (person) => person.id === auth.user?.id
 
+/**
+ * Owner is not one of the everyday choices: handing someone full control is
+ * asked for separately below. Someone who already is an owner still sees it,
+ * fixed, so the menu says what they are rather than showing nothing chosen.
+ */
+function roleChoices(person) {
+	const choices = rolesUpTo(props.project.me.role).filter((role) => role.value !== 'owner')
+	return person.role === 'owner' ? [{ value: 'owner', ...ROLE_LABELS.owner, fixed: true }, ...choices] : choices
+}
+
+// Only an owner may make one — the API refuses anyone else — and someone who
+// is already an owner has nothing to be given.
+const mayMakeOwner = (person) => editable.value && props.project.me.role === 'owner' && person.role !== 'owner'
+
 const refresh = () => queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'projects'] })
 
 // The row whose role is being saved. Two quick changes on one person would
@@ -194,6 +208,26 @@ async function remove() {
 		if (mine === attempt) removing.value = false
 	}
 }
+
+// A project may have several owners, and leaving is only allowed once there is
+// another one, so this is how you hand a project on. It is asked first because
+// an owner can delete the project, and only an owner can undo it.
+const promoting = ref(null)
+const ownerOpen = ref(false)
+const ownerFocus = () => (promoting.value && document.querySelector(`[data-remove-for="${promoting.value.id}"]`)) || heading.value
+
+function askOwner(person) {
+	promoting.value = person
+	ownerOpen.value = true
+}
+
+// The change itself goes through changeRole like every other role change, so
+// there is one path for it and one place a refusal is said.
+function makeOwner() {
+	const person = promoting.value
+	ownerOpen.value = false
+	changeRole(person, 'owner')
+}
 </script>
 
 <template>
@@ -301,10 +335,10 @@ async function remove() {
 										@update:model-value="(role) => role !== person.role && changeRole(person, role)"
 									>
 										<DropdownMenuRadioItem
-											v-for="role in rolesUpTo(project.me.role)"
+											v-for="role in roleChoices(person)"
 											:key="role.value"
 											:value="role.value"
-											:disabled="changing === person.id"
+											:disabled="changing === person.id || role.fixed"
 											class="flex cursor-pointer items-start gap-2 rounded-nav px-3 py-2.5 text-[15px] text-text outline-none data-disabled:cursor-default data-disabled:opacity-60 data-highlighted:bg-surface-subtle"
 										>
 											<span class="min-w-0 flex-1">
@@ -319,6 +353,17 @@ async function remove() {
 										</DropdownMenuRadioItem>
 									</DropdownMenuRadioGroup>
 									<DropdownMenuSeparator class="my-1.5 h-px bg-divider" />
+									<!-- Not one of the roles above: it gives away everything, so it is
+									     asked for on its own and confirmed. -->
+									<template v-if="mayMakeOwner(person)">
+										<DropdownMenuItem
+											class="cursor-pointer rounded-nav px-3 py-2.5 text-[15px] text-text outline-none data-highlighted:bg-surface-subtle"
+											@select="askOwner(person)"
+										>
+											{{ copy.makeOwner }}
+										</DropdownMenuItem>
+										<DropdownMenuSeparator class="my-1.5 h-px bg-divider" />
+									</template>
 								</template>
 								<DropdownMenuItem
 									class="cursor-pointer rounded-nav px-3 py-2.5 text-[15px] text-danger-text outline-none data-highlighted:bg-danger-soft"
@@ -345,6 +390,19 @@ async function remove() {
 			:error="removeError"
 			:return-focus="returnFocus"
 			@confirm="remove"
+		/>
+
+		<ConfirmDialog
+			v-if="promoting"
+			v-model:open="ownerOpen"
+			:title="fill(copy.makeOwnerTitle, { name: promoting.name })"
+			:body="copy.makeOwnerBody"
+			:confirm-label="copy.makeOwner"
+			:cancel-label="copy.cancel"
+			:close-label="copy.close"
+			confirm-variant="primary"
+			:return-focus="ownerFocus"
+			@confirm="makeOwner"
 		/>
 	</section>
 </template>

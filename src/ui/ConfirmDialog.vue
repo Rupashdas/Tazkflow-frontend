@@ -14,6 +14,9 @@ defineProps({
 	loading: { type: Boolean, default: false },
 	error: { type: String, default: '' },
 	returnFocus: { type: Function, default: null }, // see Dialog
+	// Most things worth confirming are destructive, but not all of them:
+	// handing someone control is weighty without being a warning.
+	confirmVariant: { type: String, default: 'danger' },
 })
 
 defineEmits(['confirm'])
@@ -29,7 +32,7 @@ defineEmits(['confirm'])
 
 		<div class="mt-7 flex justify-end gap-3">
 			<Button variant="secondary" :disabled="loading" @click="open = false">{{ cancelLabel }}</Button>
-			<Button variant="danger" :loading="loading" @click="$emit('confirm')">{{ confirmLabel }}</Button>
+			<Button :variant="confirmVariant" :loading="loading" @click="$emit('confirm')">{{ confirmLabel }}</Button>
 		</div>
 	</Dialog>
 </template>
