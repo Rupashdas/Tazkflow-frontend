@@ -18,10 +18,10 @@ export const optionsOf = (labels) => Object.entries(labels).map(([value, { label
 
 /** Project roles, highest first. */
 export const ROLE_LABELS = {
-	owner: { label: 'Owner', hint: 'Everything, also deleting the project' },
-	admin: { label: 'Admin', hint: 'Settings, people and the board' },
-	member: { label: 'Member', hint: 'Work on tasks, comments and files' },
-	viewer: { label: 'Viewer', hint: 'Read only' },
+	owner: { label: 'Owner', hint: 'Everything, also deleting the project', tone: 'gold' },
+	admin: { label: 'Admin', hint: 'Settings, people and the board', tone: 'coral' },
+	member: { label: 'Member', hint: 'Work on tasks, comments and files', tone: 'sky' },
+	viewer: { label: 'Viewer', hint: 'Read only', tone: 'slate' },
 }
 
 const ROLES = Object.keys(ROLE_LABELS)

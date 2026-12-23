@@ -2,14 +2,31 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { AutocompleteAnchor, AutocompleteContent, AutocompleteInput, AutocompleteItem, AutocompleteRoot, AutocompleteViewport } from 'reka-ui'
-import { Plus, Search, UserMinus } from 'lucide-vue-next'
+import {
+	AutocompleteAnchor,
+	AutocompleteContent,
+	AutocompleteInput,
+	AutocompleteItem,
+	AutocompleteRoot,
+	AutocompleteViewport,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuItemIndicator,
+	DropdownMenuLabel,
+	DropdownMenuPortal,
+	DropdownMenuRadioGroup,
+	DropdownMenuRadioItem,
+	DropdownMenuRoot,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from 'reka-ui'
+import { Check, MoreHorizontal, Plus, Search } from 'lucide-vue-next'
 import Avatar from '@/ui/Avatar.vue'
 import ConfirmDialog from '@/ui/ConfirmDialog.vue'
-import SelectField from '@/ui/SelectField.vue'
 import { api, endsSession, errorMessage } from '@/lib/api'
 import { fill } from '@/lib/fill'
 import { toast } from '@/lib/toast'
+import { TONES } from '@/lib/tones'
 import { useDebounced } from '@/lib/useDebounced'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
@@ -40,8 +57,8 @@ async function changeRole(person, role) {
 	try {
 		await api.patch(`/api/projects/${props.project.id}/members/${person.id}`, { role })
 		toast(fill(copy.roleChanged, { name: person.name, role: ROLE_LABELS[role].label }))
-		// Lowering your own role takes this very select away, and focus would go
-		// with it. Move it to the heading, which stays whatever the new role is.
+		// Lowering your own role takes the role choices out of your menu. Move focus
+		// to the heading, which stays whatever the new role is.
 		if (isMe(person)) await nextTick().then(() => heading.value?.focus())
 	} catch (error) {
 		if (endsSession(error)) return
@@ -132,9 +149,9 @@ const removeError = ref('')
 // — announce that you left and send you away when you had not.
 let attempt = 0
 
-// The button this dialog was opened from is gone once the person is removed, so
-// focus would fall to the page. It goes back to that button when the removal
-// failed, and to the heading when it worked.
+// The dialog opens from a menu item that is gone by the time it closes. Focus goes
+// back to that row's ⋯ button when the removal failed, and to the heading when it
+// worked, because the row is gone then.
 const heading = ref(null)
 let askedId = null
 const returnFocus = () => (askedId !== null && document.querySelector(`[data-remove-for="${askedId}"]`)) || heading.value
@@ -250,27 +267,69 @@ async function remove() {
 					<p class="truncate font-bold text-text">{{ person.name }}</p>
 					<p v-if="person.title" class="truncate text-[14px] text-muted">{{ person.title }}</p>
 				</div>
-				<SelectField
-					v-if="mayManage(person)"
-					:model-value="person.role"
-					:options="rolesUpTo(project.me.role)"
-					:aria-label="fill(copy.roleOf, { name: person.name })"
-					:disabled="changing === person.id"
-					class="w-[120px] !text-[14px]"
-					@update:model-value="(role) => changeRole(person, role)"
-				/>
-				<span v-else class="text-[14px] text-secondary">{{ ROLE_LABELS[person.role].label }}</span>
-				<button
-					v-if="mayManage(person) || isMe(person)"
-					type="button"
-					:data-remove-for="person.id"
-					:aria-label="isMe(person) ? copy.leave : fill(copy.removeName, { name: person.name })"
-					:title="isMe(person) ? copy.leave : copy.remove"
-					class="flex size-10 items-center justify-center rounded-nav text-muted hover:bg-danger-soft hover:text-danger-text"
-					@click="askRemove(person)"
+				<span
+					class="inline-flex h-6 shrink-0 items-center rounded-chip px-2 text-[13px] font-bold"
+					:class="[TONES[ROLE_LABELS[person.role].tone].bg, TONES[ROLE_LABELS[person.role].tone].fg]"
 				>
-					<UserMinus class="size-[18px]" aria-hidden="true" />
-				</button>
+					{{ ROLE_LABELS[person.role].label }}
+				</span>
+				<!-- Kept when there is no menu, so the chips stay in one column. -->
+				<div class="flex w-10 shrink-0 justify-end">
+					<DropdownMenuRoot v-if="mayManage(person) || isMe(person)">
+						<DropdownMenuTrigger
+							:aria-label="fill(copy.actions, { name: person.name })"
+							:data-remove-for="person.id"
+							class="flex size-10 items-center justify-center rounded-nav text-muted hover:bg-surface-subtle hover:text-text"
+						>
+							<MoreHorizontal class="size-5" aria-hidden="true" />
+						</DropdownMenuTrigger>
+						<DropdownMenuPortal>
+							<!-- With the hints the menu is tall, so it keeps clear of the window
+							     edges and scrolls rather than running off the top. -->
+							<DropdownMenuContent
+								align="end"
+								:side-offset="6"
+								:collision-padding="16"
+								class="z-50 max-h-[var(--reka-dropdown-menu-content-available-height)] w-[270px] overflow-y-auto rounded-control border border-border bg-surface p-1.5 shadow-popover"
+							>
+								<template v-if="mayManage(person)">
+									<DropdownMenuLabel class="px-3 py-2 text-[13px] font-bold text-muted">{{ copy.role }}</DropdownMenuLabel>
+									<!-- Reka reports a pick of the current role too; that is not a change. -->
+									<DropdownMenuRadioGroup
+										:model-value="person.role"
+										:aria-label="fill(copy.roleOf, { name: person.name })"
+										@update:model-value="(role) => role !== person.role && changeRole(person, role)"
+									>
+										<DropdownMenuRadioItem
+											v-for="role in rolesUpTo(project.me.role)"
+											:key="role.value"
+											:value="role.value"
+											:disabled="changing === person.id"
+											class="flex cursor-pointer items-start gap-2 rounded-nav px-3 py-2.5 text-[15px] text-text outline-none data-disabled:cursor-default data-disabled:opacity-60 data-highlighted:bg-surface-subtle"
+										>
+											<span class="min-w-0 flex-1">
+												<span class="block font-bold">{{ role.label }}</span>
+												<!-- A role is a grant of power, so each one says what it lets someone
+												     do, the way the select this menu replaced did. -->
+												<span class="mt-0.5 block text-[13px] leading-snug text-muted">{{ role.hint }}</span>
+											</span>
+											<DropdownMenuItemIndicator class="mt-0.5 shrink-0">
+												<Check class="size-4 text-accent-soft-text" aria-hidden="true" />
+											</DropdownMenuItemIndicator>
+										</DropdownMenuRadioItem>
+									</DropdownMenuRadioGroup>
+									<DropdownMenuSeparator class="my-1.5 h-px bg-divider" />
+								</template>
+								<DropdownMenuItem
+									class="cursor-pointer rounded-nav px-3 py-2.5 text-[15px] text-danger-text outline-none data-highlighted:bg-danger-soft"
+									@select="askRemove(person)"
+								>
+									{{ isMe(person) ? copy.leave : copy.remove }}
+								</DropdownMenuItem>
+							</DropdownMenuContent>
+						</DropdownMenuPortal>
+					</DropdownMenuRoot>
+				</div>
 			</li>
 		</ul>
 
