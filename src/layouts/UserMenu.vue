@@ -33,7 +33,7 @@ const itemClass =
 	<DropdownMenuRoot>
 		<DropdownMenuTrigger
 			:aria-label="`${copy.accountMenu}: ${auth.user?.name ?? ''}`"
-			class="flex size-11 items-center justify-center rounded-full hover:ring-2 hover:ring-border-strong"
+			class="flex size-11 items-center justify-center rounded-full hover:ring-2 hover:ring-rail-fg"
 		>
 			<Avatar :name="auth.user?.name ?? ''" :src="auth.user?.avatar" size="sm" />
 		</DropdownMenuTrigger>

@@ -32,16 +32,16 @@ const inProjects = computed(() => {
 })
 
 const itemClass =
-	'group flex w-full flex-col items-center gap-1 rounded-nav py-1.5 text-[12px] font-bold text-secondary hover:text-text'
+	'group flex w-full flex-col items-center gap-1 rounded-nav py-1.5 text-[12px] font-bold text-rail-fg hover:text-rail-fg-strong'
 const currentClass =
-	'group flex w-full flex-col items-center gap-1 rounded-nav py-1.5 text-[12px] font-bold text-accent-text'
+	'group flex w-full flex-col items-center gap-1 rounded-nav py-1.5 text-[12px] font-bold text-rail-fg-strong'
 const iconClass =
-	'flex size-10 items-center justify-center rounded-nav group-hover:bg-border/60'
-const currentIconClass = 'flex size-10 items-center justify-center rounded-nav bg-surface shadow-card'
+	'flex size-10 items-center justify-center rounded-nav group-hover:bg-rail-hover'
+const currentIconClass = 'flex size-10 items-center justify-center rounded-nav bg-rail-current'
 </script>
 
 <template>
-	<div class="flex h-full w-[72px] flex-col items-center gap-4 px-1.5">
+	<div class="rail flex h-full w-[72px] flex-col items-center gap-4 bg-rail px-1.5 py-4">
 		<WorkspaceSwitcher />
 
 		<nav :aria-label="copy.menu" class="flex w-full flex-col gap-1">

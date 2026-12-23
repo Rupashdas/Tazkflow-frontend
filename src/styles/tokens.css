@@ -20,6 +20,11 @@
   --color-divider: var(--divider);
   --color-row-hover: var(--row-hover);
   --color-overlay: var(--overlay);
+  --color-rail: var(--rail);
+  --color-rail-fg: var(--rail-fg);
+  --color-rail-fg-strong: var(--rail-fg-strong);
+  --color-rail-hover: var(--rail-hover);
+  --color-rail-current: var(--rail-current);
 
   --color-text: var(--text);
   --color-secondary: var(--text-secondary);
@@ -89,6 +94,13 @@
   --divider: #eceff6;
   --row-hover: #f6f8fd;
   --overlay: rgb(16 25 53 / 0.45);
+
+  /* The icon rail is dark in both themes, so what sits on it does not change
+   * with the theme and is not repeated in the dark block. */
+  --rail-fg: rgb(255 255 255 / 0.70);
+  --rail-fg-strong: #ffffff;
+  --rail-hover: rgb(255 255 255 / 0.10);
+  --rail-current: rgb(255 255 255 / 0.16);
 
   --text: #101935;
   --text-secondary: #44506e;
@@ -175,35 +187,42 @@
   --accent-contrast: #ffffff;
 }
 
+/* --rail is a deep version of the accent. The dark-theme accent blocks do not
+ * override it on purpose: a dark bar suits both themes. */
 :root[data-accent='blue'], :root:not([data-accent]) {
   --accent: #1d3fbf;
   --accent-soft: #eef2ff;
   --accent-soft-text: #1d3fbf;
   --accent-text: #1d3fbf;
+  --rail: #1b2a5e;
 }
 :root[data-accent='violet'] {
   --accent: #5b34c7;
   --accent-soft: #f1ecff;
   --accent-soft-text: #4b2a9e;
   --accent-text: #5b34c7;
+  --rail: #2a1d57;
 }
 :root[data-accent='emerald'] {
   --accent: #0b6b5c;
   --accent-soft: #e3f6f1;
   --accent-soft-text: #0b5a4c;
   --accent-text: #0b6b5c;
+  --rail: #0e3b33;
 }
 :root[data-accent='amber'] {
   --accent: #9a5200;
   --accent-soft: #fff1dc;
   --accent-soft-text: #7d4300;
   --accent-text: #9a5200;
+  --rail: #3d2a0d;
 }
 :root[data-accent='rose'] {
   --accent: #9f1239;
   --accent-soft: #ffe9ef;
   --accent-soft-text: #86194a;
   --accent-text: #9f1239;
+  --rail: #3d1626;
 }
 
 /* ---------- Accents, dark ---------- */

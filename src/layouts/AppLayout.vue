@@ -91,7 +91,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 		<!-- The icon rail, with the settings pages beside it in settings. A drawer below 768px. -->
 		<div class="sticky top-0 flex h-screen shrink-0 self-start max-md:hidden">
-			<div class="h-full overflow-y-auto border-r border-divider bg-page py-4">
+			<div class="h-full overflow-y-auto">
 				<AppRail />
 			</div>
 			<aside
@@ -107,8 +107,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 				<DialogOverlay class="fixed inset-0 z-50 bg-overlay md:hidden" />
 				<DialogContent
 					:aria-describedby="undefined"
-					class="fixed inset-y-0 left-0 z-50 max-w-[88vw] overflow-y-auto bg-sidebar py-5 shadow-popover md:hidden"
-					:class="inSettings ? 'w-[320px] px-2' : 'w-[72px]'"
+					class="fixed inset-y-0 left-0 z-50 max-w-[88vw] overflow-y-auto shadow-popover md:hidden"
+					:class="inSettings ? 'w-[320px] bg-sidebar' : 'w-[72px]'"
 				>
 					<DialogTitle class="sr-only">{{ copy.menu }}</DialogTitle>
 					<!-- right-4 without the settings list: it puts the X on the rail's own
@@ -116,15 +116,19 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 					<button
 						type="button"
 						:aria-label="copy.closeMenu"
-						class="absolute top-3 flex size-10 items-center justify-center rounded-nav text-secondary hover:bg-border/60 hover:text-text"
-						:class="inSettings ? 'right-3' : 'right-4'"
+						class="absolute top-3 z-10 flex size-10 items-center justify-center rounded-nav"
+						:class="
+							inSettings
+								? 'right-3 text-secondary hover:bg-border/60 hover:text-text'
+								: 'right-4 text-rail-fg hover:bg-rail-hover hover:text-rail-fg-strong'
+						"
 						@click="drawerOpen = false"
 					>
 						<X class="size-5" aria-hidden="true" />
 					</button>
-					<div class="flex h-full gap-1 pt-10">
-						<AppRail />
-						<SettingsNav v-if="inSettings" class="min-w-0 flex-1" />
+					<div class="flex h-full gap-1">
+						<div class="shrink-0 bg-rail pt-10"><AppRail /></div>
+						<SettingsNav v-if="inSettings" class="min-w-0 flex-1 px-2 pt-10 pb-5" />
 					</div>
 				</DialogContent>
 			</DialogPortal>

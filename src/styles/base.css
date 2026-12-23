@@ -35,6 +35,12 @@ body {
   border-radius: 4px;
 }
 
+/* The rail is a deep version of the accent, so an accent ring on it is barely
+ * there. White carries the contrast a focus indicator has to have. */
+.rail :focus-visible {
+  outline-color: var(--rail-fg-strong);
+}
+
 /* Headings and panels that receive focus from code (tabindex="-1") are where
  * the reader lands, not controls: no ring around them. */
 [tabindex='-1']:focus-visible {
