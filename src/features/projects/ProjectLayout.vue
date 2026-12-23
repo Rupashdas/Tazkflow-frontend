@@ -54,17 +54,22 @@ const tabs = computed(() => [
 				{{ copy.archived }}
 			</p>
 
-			<nav :aria-label="copy.tabsLabel" class="mt-6 flex gap-1 overflow-x-auto border-b border-divider">
-				<RouterLink
-					v-for="tab in tabs"
-					:key="tab.name"
-					:to="{ name: tab.name, params: { workspace: workspace.slug, project: project.id } }"
-					class="-mb-px shrink-0 border-b-2 border-transparent px-3.5 py-2.5 text-[15px] font-bold text-secondary hover:text-text"
-					active-class="!border-accent !text-accent-text"
-				>
-					{{ tab.label }}
-				</RouterLink>
-			</nav>
+			<!-- The line is on the wrapper and the row is pulled down onto it, rather than
+			     each tab being pulled down inside the row. A tab hanging 1px below the
+			     scroller made Windows draw a vertical scrollbar beside the tabs. -->
+			<div class="mt-6 border-b border-divider">
+				<nav :aria-label="copy.tabsLabel" class="-mb-px flex gap-1 overflow-x-auto">
+					<RouterLink
+						v-for="tab in tabs"
+						:key="tab.name"
+						:to="{ name: tab.name, params: { workspace: workspace.slug, project: project.id } }"
+						class="shrink-0 border-b-2 border-transparent px-3.5 py-2.5 text-[15px] font-bold text-secondary hover:text-text"
+						active-class="!border-accent !text-accent-text"
+					>
+						{{ tab.label }}
+					</RouterLink>
+				</nav>
+			</div>
 
 			<div class="pt-6">
 				<!-- key: another project starts its pages afresh instead of keeping this one's form values. -->
