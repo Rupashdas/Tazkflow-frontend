@@ -129,7 +129,11 @@ watch(highlighted, () => requestAnimationFrame(scrollIntoView))
 				class="fixed top-[12vh] left-1/2 z-50 flex max-h-[70vh] w-[600px] max-w-[calc(100vw-32px)] -translate-x-1/2 flex-col overflow-hidden rounded-card border border-border bg-surface shadow-popover"
 			>
 				<DialogTitle class="sr-only">{{ copy.title }}</DialogTitle>
-				<div class="flex items-center gap-3 border-b border-divider px-5">
+				<!-- The field is the only thing here that takes focus, and it holds it from
+				     the moment this opens, so there is no focused state to switch on: the
+				     line under the row simply wears the accent while the palette is up. A
+				     ring around the field would be a box fighting the rounded corners. -->
+				<div class="flex items-center gap-3 border-b border-accent px-5">
 					<Search class="size-5 shrink-0 text-muted" aria-hidden="true" />
 					<input
 						v-model="query"
