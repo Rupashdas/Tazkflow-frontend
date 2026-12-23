@@ -8,3 +8,14 @@ export function formatDate(value, preferences) {
 		timeZone: preferences?.timezone || undefined,
 	}).format(new Date(value))
 }
+
+/** A calendar day ("2026-12-22") is the same day everywhere, so no timezone may shift it. */
+export function formatDay(value) {
+	const thisYear = value.slice(0, 4) === String(new Date().getFullYear())
+	return new Intl.DateTimeFormat('en', {
+		day: 'numeric',
+		month: 'short',
+		year: thisYear ? undefined : 'numeric',
+		timeZone: 'UTC',
+	}).format(new Date(value))
+}

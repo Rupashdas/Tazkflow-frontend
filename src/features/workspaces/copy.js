@@ -6,6 +6,7 @@ export const workspaceCopy = {
 	},
 	shell: {
 		home: 'Home',
+		projects: 'Projects',
 		settings: 'Settings',
 		accountSettings: 'Account settings',
 		workspaceSettings: 'Workspace settings',

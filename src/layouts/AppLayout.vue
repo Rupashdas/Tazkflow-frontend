@@ -54,6 +54,7 @@ const crumbs = computed(() => {
 		const item = group.items.find((entry) => route.path.startsWith(entry.to))
 		if (item) return [{ label: barCopy.settings }, { label: group.label }, { label: item.label, to: item.to }]
 	}
+	if (route.name === 'projects') return [{ label: copy.projects }]
 	return [{ label: copy.home }]
 })
 

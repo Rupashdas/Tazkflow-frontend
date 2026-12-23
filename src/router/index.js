@@ -89,6 +89,11 @@ export const router = createRouter({
 					component: () => import('@/features/home/HomeScreen.vue'),
 				},
 				{
+					path: 'projects',
+					name: 'projects',
+					component: () => import('@/features/projects/ProjectsScreen.vue'),
+				},
+				{
 					path: 'account',
 					component: () => import('@/layouts/SettingsLayout.vue'),
 					children: [

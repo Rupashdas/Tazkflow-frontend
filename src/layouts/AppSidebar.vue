@@ -1,5 +1,5 @@
 <script setup>
-import { Home, Settings } from 'lucide-vue-next'
+import { FolderKanban, Home, Settings } from 'lucide-vue-next'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import { workspaceCopy } from '@/features/workspaces/copy'
 import WorkspaceSwitcher from '@/features/workspaces/WorkspaceSwitcher.vue'
@@ -24,6 +24,10 @@ const activeClass = 'bg-surface font-bold text-accent-text shadow-card hover:bg-
 			<RouterLink :to="`/${workspace.slug}`" :class="linkClass" :exact-active-class="activeClass">
 				<Home class="size-[18px]" aria-hidden="true" />
 				{{ copy.home }}
+			</RouterLink>
+			<RouterLink :to="`/${workspace.slug}/projects`" :class="linkClass" :exact-active-class="activeClass">
+				<FolderKanban class="size-[18px]" aria-hidden="true" />
+				{{ copy.projects }}
 			</RouterLink>
 		</nav>
 

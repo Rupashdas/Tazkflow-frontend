@@ -2,7 +2,7 @@
 import { computed, ref, useId, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
-import { ArrowRightLeft, FileText, Home, Plus, Search, UserPlus } from 'lucide-vue-next'
+import { ArrowRightLeft, FileText, FolderKanban, Home, Plus, Search, UserPlus } from 'lucide-vue-next'
 import { fill } from '@/lib/fill'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import { useCan } from '@/features/workspaces/useCan'
@@ -31,6 +31,7 @@ const highlighted = ref(0)
 
 const everything = computed(() => [
 	{ section: copy.pages, label: workspaceCopy.shell.home, icon: Home, run: () => router.push(`/${workspace.slug}`) },
+	{ section: copy.pages, label: workspaceCopy.shell.projects, icon: FolderKanban, run: () => router.push(`/${workspace.slug}/projects`) },
 	...groups.value.flatMap((group) =>
 		group.items.map((item) => ({
 			section: copy.pages,
