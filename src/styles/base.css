@@ -1,64 +1,79 @@
 @import '@fontsource-variable/plus-jakarta-sans';
 @import './tokens.css';
 
-html {
-  color-scheme: light;
-  /* The top bar is 64px and stays put: whatever the browser scrolls to when
-   * focus moves must stop below it, not under it. */
-  scroll-padding-top: 80px;
-}
-:root[data-theme='dark'] {
-  color-scheme: dark;
-}
-
-body {
-  margin: 0;
-  background-color: var(--page);
-  color: var(--text);
-  font-family: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  font-size: 16px;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-}
-
-/* A borderless card on the page. The tone step alone is thin in the dark, so
- * there it keeps a faint edge. */
-:root[data-theme='dark'] .panel {
-  border: 1px solid var(--border);
-}
-
-/* One focus ring for the whole app, in the accent colour, visible on every
- * palette. Keyboard users need it; mouse clicks do not show it. */
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-/* The rail is a deep version of the accent, so an accent ring on it is barely
- * there. White carries the contrast a focus indicator has to have. */
-.rail :focus-visible {
-  outline-color: var(--rail-fg-strong);
-}
-
-/* Headings and panels that receive focus from code (tabindex="-1") are where
- * the reader lands, not controls: no ring around them. */
-[tabindex='-1']:focus-visible {
-  outline: none;
-}
-
-/* "Reduce motion": skeletons hold still. The spinner stops turning but keeps
- * fading in and out, so a press still reads as busy and not as a broken ring. */
-@media (prefers-reduced-motion: reduce) {
-  .animate-pulse {
-    animation: none;
+/* Tailwind's own utilities live in @layer utilities, and unlayered CSS beats
+ * every layer however weak its selector. Kept outside a layer, the rules below
+ * would win over every class a component writes, so outline-none and the
+ * rounded-* utilities silently did nothing. */
+@layer base {
+  html {
+    color-scheme: light;
+    /* The top bar is 64px and stays put: whatever the browser scrolls to when
+     * focus moves must stop below it, not under it. */
+    scroll-padding-top: 80px;
   }
-  .animate-spin {
-    animation: busy-fade 2s ease-in-out infinite;
+  :root[data-theme='dark'] {
+    color-scheme: dark;
   }
-}
-@keyframes busy-fade {
-  50% {
-    opacity: 0.25;
+
+  body {
+    margin: 0;
+    background-color: var(--page);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* A borderless card on the page. The tone step alone is thin in the dark, so
+   * there it keeps a faint edge. */
+  :root[data-theme='dark'] .panel {
+    border: 1px solid var(--border);
+  }
+
+  /* One focus ring for the whole app, in the accent colour, visible on every
+   * palette. Keyboard users need it; mouse clicks do not show it. It never sets
+   * a radius: the outline already follows the element's own corners, and forcing
+   * one here made every rounded thing square the moment it was tabbed to. */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* A field is already a box with an edge of its own, so a ring held two pixels
+   * off it reads as a second box around the first. On a field the ring sits on
+   * that edge instead. A field drawn without an edge, inside a wrapper that
+   * carries one, says outline-none and now gets its way. */
+  :is(input, textarea, [contenteditable]):focus-visible {
+    outline-offset: 0;
+  }
+
+  /* The rail is a deep version of the accent, so an accent ring on it is barely
+   * there. White carries the contrast a focus indicator has to have. */
+  .rail :focus-visible {
+    outline-color: var(--rail-fg-strong);
+  }
+
+  /* Headings and panels that receive focus from code (tabindex="-1") are where
+   * the reader lands, not controls: no ring around them. */
+  [tabindex='-1']:focus-visible {
+    outline: none;
+  }
+
+  /* "Reduce motion": skeletons hold still. The spinner stops turning but keeps
+   * fading in and out, so a press still reads as busy and not as a broken ring. */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-pulse {
+      animation: none;
+    }
+    .animate-spin {
+      animation: busy-fade 2s ease-in-out infinite;
+    }
+  }
+  @keyframes busy-fade {
+    50% {
+      opacity: 0.25;
+    }
   }
 }
