@@ -1,18 +1,18 @@
 <script setup>
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { useQueryClient } from '@tanstack/vue-query'
-import { UserMinus, UserPlus } from 'lucide-vue-next'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { AutocompleteAnchor, AutocompleteContent, AutocompleteInput, AutocompleteItem, AutocompleteRoot, AutocompleteViewport } from 'reka-ui'
+import { Plus, Search, UserMinus } from 'lucide-vue-next'
 import Avatar from '@/ui/Avatar.vue'
-import Button from '@/ui/Button.vue'
 import ConfirmDialog from '@/ui/ConfirmDialog.vue'
 import SelectField from '@/ui/SelectField.vue'
 import { api, endsSession, errorMessage } from '@/lib/api'
 import { fill } from '@/lib/fill'
 import { toast } from '@/lib/toast'
+import { useDebounced } from '@/lib/useDebounced'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
-import AddPeopleDialog from './AddPeopleDialog.vue'
 import { ROLE_LABELS, rolesUpTo } from './labels'
 import { projectsCopy } from './copy'
 
@@ -24,7 +24,6 @@ const router = useRouter()
 const queryClient = useQueryClient()
 
 const editable = computed(() => props.project.me.can_manage && !props.project.archived_at)
-const addOpen = ref(false)
 
 /** An admin may not touch an owner; the API refuses it too. */
 const mayManage = (person) => editable.value && (person.role !== 'owner' || props.project.me.role === 'owner')
@@ -51,6 +50,74 @@ async function changeRole(person, role) {
 		changing.value = null
 	}
 	refresh()
+}
+
+const search = ref('')
+const { settled, now } = useDebounced(search)
+const suggesting = ref(false)
+const autocomplete = ref(null)
+const searchInput = ref(null)
+
+const people = useQuery({
+	queryKey: computed(() => ['workspace', workspace.slug, 'projects', props.project.id, 'people', settled.value.trim()]),
+	enabled: suggesting,
+	placeholderData: keepPreviousData,
+	queryFn: async () => {
+		const { data } = await api.get(`/api/projects/${props.project.id}/people`, { params: { search: settled.value.trim() || undefined } })
+		return data.data
+	},
+})
+
+// The API leaves members out, but an answer cached before someone was added
+// still has them until it is fetched again.
+const suggestions = computed(() => {
+	const members = new Set(props.project.members.map((member) => member.id))
+	return (people.data.value ?? []).filter((person) => !members.has(person.id))
+})
+
+// Reka highlights the first match as you type, but these matches arrive later,
+// and Enter needs one highlighted.
+watch(suggestions, () => autocomplete.value?.highlightFirstItem?.(), { flush: 'post' })
+
+// People whose add is still on its way, so none of them can be added twice.
+const adding = ref([])
+
+async function add(person) {
+	// No guard on how fresh the matches are: this is handed the very row that is
+	// on screen, so the mouse and Enter add the same person, and a press that
+	// quietly did nothing would read as the field being broken.
+	if (adding.value.includes(person.id)) return
+	adding.value.push(person.id)
+	// Focus stays in the field, so the next name can be typed straight away.
+	search.value = ''
+	now('')
+	suggesting.value = false
+	try {
+		await api.post(`/api/projects/${props.project.id}/members`, { user_ids: [person.id], role: 'member' })
+		toast(copy.addedOne)
+	} catch (error) {
+		if (endsSession(error)) return
+		// A 422 here names a raw field ("The selected user ids.0 is invalid."),
+		// which means nothing to the reader: that person has just left.
+		toast(error.response?.status === 422 ? copy.addFailed : errorMessage(error, copy.addFailed), 'error')
+	}
+	// Held until the list has caught up, or they could be chosen again meanwhile.
+	await refresh()
+	adding.value = adding.value.filter((id) => id !== person.id)
+}
+
+// The first Escape closes the matches (Reka does that); with them already
+// closed, the next one empties the field.
+function clearSearch() {
+	if (suggesting.value) return
+	search.value = ''
+	now('')
+}
+
+function retry() {
+	people.refetch()
+	// The button goes away while loading, and would take focus with it.
+	searchInput.value?.$el.focus()
 }
 
 const leaving = ref(null) // the person about to be removed
@@ -114,15 +181,69 @@ async function remove() {
 
 <template>
 	<section class="panel flex flex-col rounded-card bg-surface p-7 max-md:p-5">
-		<div class="flex items-center justify-between gap-3">
-			<h2 ref="heading" tabindex="-1" class="text-[12px] font-extrabold tracking-[0.1em] uppercase text-muted outline-none">{{ copy.title }}</h2>
-			<Button v-if="editable" variant="secondary" @click="addOpen = true">
-				<UserPlus class="size-[18px]" aria-hidden="true" />
-				{{ copy.add }}
-			</Button>
+		<h2 ref="heading" tabindex="-1" class="text-[12px] font-extrabold tracking-[0.1em] uppercase text-muted outline-none">{{ copy.title }}</h2>
+
+		<div v-if="editable" class="mt-4">
+			<!-- The API does the searching; Reka must not filter its answer again. -->
+			<AutocompleteRoot
+				ref="autocomplete"
+				v-model="search"
+				v-model:open="suggesting"
+				ignore-filter
+				open-on-focus
+				open-on-click
+			>
+				<AutocompleteAnchor class="group flex h-11 items-center gap-2.5 rounded-control border border-transparent bg-surface-subtle px-3 focus-within:border-accent focus-within:bg-surface focus-within:ring-3 focus-within:ring-accent-soft">
+					<Plus class="size-[18px] shrink-0 text-muted group-focus-within:hidden" aria-hidden="true" />
+					<Search class="hidden size-[18px] shrink-0 text-muted group-focus-within:block" aria-hidden="true" />
+					<!-- The ring is drawn by the bar around it, not by the input. -->
+					<AutocompleteInput
+						ref="searchInput"
+						:aria-label="copy.add"
+						:placeholder="copy.addHint"
+						class="h-full min-w-0 flex-1 bg-transparent text-[14px] text-text !outline-none placeholder:text-muted"
+						@keydown.esc="clearSearch"
+					/>
+				</AutocompleteAnchor>
+
+				<AutocompleteContent
+					position="popper"
+					:side-offset="6"
+					:aria-label="copy.add"
+					class="z-50 w-[var(--reka-combobox-trigger-width)] rounded-control border border-border bg-surface p-1.5 shadow-popover"
+				>
+					<AutocompleteViewport class="max-h-[260px]">
+						<div v-if="people.isPending.value" class="space-y-2">
+							<div v-for="n in 3" :key="n" class="h-12 animate-pulse rounded-nav bg-surface-subtle" />
+						</div>
+						<p v-else-if="people.isError.value" class="p-3 text-[14px] text-secondary" role="alert">
+							{{ copy.addLoadFailed }}
+							<button type="button" class="font-semibold text-accent-text" @mousedown.prevent @click="retry">{{ copy.retry }}</button>
+						</p>
+						<p v-else-if="suggestions.length === 0" class="p-3 text-[14px] text-secondary">{{ settled.trim() ? copy.noMatch : copy.everyoneIn }}</p>
+						<template v-else>
+							<!-- select is prevented so Reka does not write the choice into the field. -->
+							<AutocompleteItem
+								v-for="person in suggestions"
+								:key="person.id"
+								:value="person.id"
+								:text-value="person.name"
+								:disabled="adding.includes(person.id)"
+								class="flex cursor-pointer items-center gap-3 rounded-nav px-3 py-2 outline-none data-disabled:cursor-default data-disabled:opacity-60 data-highlighted:bg-accent-soft"
+								@mousedown.prevent
+								@select.prevent="add(person)"
+							>
+								<Avatar :name="person.name" :src="person.avatar" size="sm" />
+								<span class="min-w-0 flex-1 truncate font-bold text-text">{{ person.name }}</span>
+								<span class="text-[12px] font-bold text-muted">{{ fill(copy.addAs, { role: ROLE_LABELS.member.label }) }}</span>
+							</AutocompleteItem>
+						</template>
+					</AutocompleteViewport>
+				</AutocompleteContent>
+			</AutocompleteRoot>
 		</div>
 
-		<ul class="mt-4 divide-y divide-divider">
+		<ul class="divide-y divide-divider" :class="editable ? 'mt-1.5' : 'mt-4'">
 			<li v-for="person in project.members" :key="person.id" class="flex items-center gap-3 py-3">
 				<Avatar :name="person.name" :src="person.avatar" size="sm" />
 				<div class="min-w-0 flex-1">
@@ -153,7 +274,6 @@ async function remove() {
 			</li>
 		</ul>
 
-		<AddPeopleDialog v-model:open="addOpen" :project="project" />
 		<ConfirmDialog
 			v-if="leaving"
 			v-model:open="confirmOpen"
