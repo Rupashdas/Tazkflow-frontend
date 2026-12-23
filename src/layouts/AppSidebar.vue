@@ -4,8 +4,6 @@ import { useRoute } from 'vue-router'
 import { FolderKanban, Home, Settings } from 'lucide-vue-next'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import { workspaceCopy } from '@/features/workspaces/copy'
-import ProjectMark from '@/features/projects/ProjectMark.vue'
-import { useProjectNav } from '@/features/projects/queries'
 import WorkspaceSwitcher from '@/features/workspaces/WorkspaceSwitcher.vue'
 import UserMenu from './UserMenu.vue'
 
@@ -16,7 +14,6 @@ import UserMenu from './UserMenu.vue'
 const copy = workspaceCopy.shell
 const workspace = useWorkspaceStore()
 const route = useRoute()
-const { data: projects } = useProjectNav()
 
 /**
  * Whether a project's own pages count as "Projects". Vue Router cannot answer
@@ -42,23 +39,15 @@ const activeClass = 'bg-surface font-bold text-accent-text shadow-card hover:bg-
 				<Home class="size-[18px]" aria-hidden="true" />
 				{{ copy.home }}
 			</RouterLink>
-			<RouterLink :to="`/${workspace.slug}/projects`" :class="[linkClass, inProjects ? activeClass : '']">
+			<!-- aria-current by hand: a project's own pages are under Projects, but Vue Router sees sibling records. -->
+			<RouterLink
+				:to="`/${workspace.slug}/projects`"
+				:class="[linkClass, inProjects ? activeClass : '']"
+				:aria-current="inProjects ? 'page' : undefined"
+			>
 				<FolderKanban class="size-[18px]" aria-hidden="true" />
 				{{ copy.projects }}
 			</RouterLink>
-			<ul v-if="projects?.length" class="mt-1 flex flex-col gap-0.5">
-				<li v-for="project in projects" :key="project.id">
-					<!-- aria-current by hand: this link's own route only redirects, so RouterLink never calls it current. -->
-					<RouterLink
-						:to="`/${workspace.slug}/projects/${project.id}`"
-						:class="[linkClass, route.params.project === String(project.id) ? activeClass : '']"
-						:aria-current="route.params.project === String(project.id) ? 'page' : undefined"
-					>
-						<ProjectMark :project="project" small />
-						<span class="truncate">{{ project.name }}</span>
-					</RouterLink>
-				</li>
-			</ul>
 		</nav>
 
 		<!-- Settings is used now and then, not every day: it sits low, above the person. -->
