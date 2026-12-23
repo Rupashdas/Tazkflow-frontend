@@ -22,10 +22,12 @@ defineProps({ compact: { type: Boolean, default: false } })
 const copy = workspaceCopy.switcher
 const router = useRouter()
 const workspace = useWorkspaceStore()
-const { data: workspaces } = useWorkspaces()
+const { data: workspaces, errorUpdateCount, refetch } = useWorkspaces()
 
 const current = computed(() => workspaces.value?.find((w) => w.slug === workspace.slug))
 const others = computed(() => (workspaces.value ?? []).filter((w) => w.slug !== workspace.slug))
+// Not isError: that resets while retrying, and the focused retry item would vanish.
+const failed = computed(() => !workspaces.value && errorUpdateCount.value > 0)
 </script>
 
 <template>
@@ -81,7 +83,17 @@ const others = computed(() => (workspaces.value ?? []).filter((w) => w.slug !== 
 					<span class="min-w-0 flex-1 truncate">{{ item.name }}</span>
 				</DropdownMenuItem>
 
-				<p v-if="others.length === 0" class="px-3 py-2 text-[14px] text-muted">{{ copy.onlyOne }}</p>
+				<template v-if="failed">
+					<p class="px-3 py-2 text-[14px] text-danger-text" role="alert">{{ copy.loadFailed }}</p>
+					<!-- prevent: the menu stays open, so the list appears where they asked for it. -->
+					<DropdownMenuItem
+						class="flex cursor-pointer items-center gap-3 rounded-nav px-3 py-2.5 text-[15px] font-semibold text-accent-text outline-none data-highlighted:bg-accent-soft"
+						@select.prevent="refetch()"
+					>
+						{{ copy.retry }}
+					</DropdownMenuItem>
+				</template>
+				<p v-else-if="workspaces && others.length === 0" class="px-3 py-2 text-[14px] text-muted">{{ copy.onlyOne }}</p>
 
 				<DropdownMenuSeparator class="my-2 h-px bg-divider" />
 

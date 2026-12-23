@@ -28,7 +28,7 @@ const emit = defineEmits(['close', 'change-role', 'toggle-access', 'remove'])
 const copy = membersCopy.panel
 const listCopy = membersCopy.list
 const auth = useAuthStore()
-const { data: modules } = useCapabilities()
+const { data: modules, isError: modulesFailed, refetch: retryModules } = useCapabilities()
 
 const tone = computed(() => roleTone(props.member.role, props.member.is_owner))
 const roleLabel = computed(() => (props.member.is_owner ? listCopy.owner : (props.member.role?.label ?? listCopy.noRole)))
@@ -111,6 +111,13 @@ watch(
 			<p class="mb-2 text-[14px] font-bold text-text">{{ fill(copy.canDo, { role: roleLabel }) }}</p>
 			<p v-if="!member.role" class="text-[14px] text-secondary">{{ copy.noRole }}</p>
 			<p v-else-if="role.is_admin" class="text-[14px] text-secondary">{{ copy.adminAll }}</p>
+			<!-- Without this the list is simply empty, which reads as "allowed nothing". -->
+			<div v-else-if="modulesFailed" role="alert">
+				<p class="text-[14px] text-secondary">{{ copy.permissionsFailed }}</p>
+				<button type="button" class="min-h-10 text-[14px] font-semibold text-accent-text" @click="retryModules()">
+					{{ copy.retry }}
+				</button>
+			</div>
 			<ul v-else class="flex flex-col gap-2">
 				<li
 					v-for="ability in abilities"

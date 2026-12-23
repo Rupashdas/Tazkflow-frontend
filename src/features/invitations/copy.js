@@ -10,6 +10,7 @@ export const invitationCopy = {
 	defaultRole: 'a member',
 	createTitle: 'Create your account to join',
 	name: 'Your name',
+	nameRequired: 'Enter your name.',
 	password: 'Password',
 	passwordHint: 'At least 8 characters.',
 	confirm: 'Confirm password',

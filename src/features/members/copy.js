@@ -62,6 +62,8 @@ export const membersCopy = {
 		remove: 'Remove',
 		yes: 'Allowed',
 		no: 'Not allowed',
+		permissionsFailed: 'We could not load what this role can do.',
+		retry: 'Try again',
 	},
 	invitations: {
 		invitedBy: 'Invited by {name}',
@@ -89,6 +91,8 @@ export const membersCopy = {
 	inviteRows: {
 		emailLabel: 'Email address',
 		emailPlaceholder: 'name@company.com',
+		nameLabel: 'Name (optional)',
+		namePlaceholder: 'Their name (optional)',
 		roleLabel: 'Role',
 		add: 'Add another',
 		paste: 'or paste a few addresses at once',

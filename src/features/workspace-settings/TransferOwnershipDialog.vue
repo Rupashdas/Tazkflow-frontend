@@ -24,7 +24,7 @@ const queryClient = useQueryClient()
 const search = ref('')
 const { settled: searched, now: searchNow } = useDebounced(computed(() => search.value.trim()))
 
-const { data: candidates, isFetching } = useQuery({
+const { data: candidates, isFetching, isError, refetch } = useQuery({
 	// Not under 'members': that prefix holds pages, and its optimistic updates would choke on this plain list.
 	queryKey: computed(() => ['workspace', props.workspace.slug, 'member-candidates', { search: searched.value }]),
 	enabled: open,
@@ -53,8 +53,8 @@ watch(userId, (id) => {
 })
 
 // Nobody to hand it to at all — not just no match for the current search.
-const noOne = computed(() => searched.value === '' && !isFetching.value && candidates.value?.length === 0)
-const noMatch = computed(() => searched.value !== '' && !isFetching.value && candidates.value?.length === 0)
+const noOne = computed(() => !isError.value && searched.value === '' && !isFetching.value && candidates.value?.length === 0)
+const noMatch = computed(() => !isError.value && searched.value !== '' && !isFetching.value && candidates.value?.length === 0)
 
 const error = ref('')
 const saving = ref(false)
@@ -121,6 +121,11 @@ async function transfer() {
 					/>
 				</div>
 				<SelectField v-model="userId" :options="options" :aria-label="copy.member" :placeholder="copy.choose" class="w-full" />
+				<!-- type="button": this sits inside the dialog's form. -->
+				<div v-if="isError" role="alert">
+					<p class="text-[14px] text-danger-text">{{ copy.loadFailed }}</p>
+					<button type="button" class="min-h-10 text-[15px] font-semibold text-accent-text" @click="refetch()">{{ copy.retry }}</button>
+				</div>
 				<p v-if="noMatch" class="text-[14px] text-muted" role="status">{{ fill(copy.noMatch, { search: searched }) }}</p>
 			</div>
 		</div>

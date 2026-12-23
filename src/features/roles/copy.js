@@ -31,6 +31,7 @@ export const rolesCopy = {
 		discard: 'Discard',
 		permissionsSaved: 'Permissions saved.',
 		permissionsFailed: 'We could not save the permissions. Please try again.',
+		permissionsLoadFailed: 'We could not load the permissions.',
 		delete: 'Delete role…',
 		deleteTitle: 'Delete the {label} role?',
 		deleteBody: 'The role and its permissions are removed. Nobody can hold a role that is being deleted, so move its members first.',

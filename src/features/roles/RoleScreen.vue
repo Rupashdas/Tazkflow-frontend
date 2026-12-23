@@ -22,7 +22,7 @@ const workspace = useWorkspaceStore()
 
 const id = computed(() => route.params.role)
 const { data: role, isPending, isError, error, refetch } = useRole(id)
-const { data: modules } = useCapabilities()
+const { data: modules, isError: modulesFailed, refetch: retryModules } = useCapabilities()
 const tone = computed(() => roleTone(role.value))
 
 const members = computed(() =>
@@ -211,9 +211,18 @@ async function destroy() {
 			<section :class="editable ? 'mt-6' : 'mt-8'" class="rounded-card border border-border bg-surface p-7 shadow-card max-md:p-5">
 				<h2 ref="permissionsHeading" tabindex="-1" class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.permissions }}</h2>
 
+				<div v-if="modulesFailed" class="mt-4" role="alert">
+					<p class="text-secondary">{{ copy.permissionsLoadFailed }}</p>
+					<button type="button" class="min-h-10 text-[15px] font-semibold text-accent-text" @click="retryModules()">
+						{{ copy.retry }}
+					</button>
+				</div>
+
+				<div v-else-if="!modules" class="mt-6 h-[120px] animate-pulse rounded-control bg-surface-subtle" />
+
 				<!-- The permission groups side by side when there is room. -->
-				<div class="grid grid-cols-1 gap-x-8 @4xl:grid-cols-3">
-					<fieldset v-for="group in modules ?? []" :key="group.module" class="mt-6">
+				<div v-else class="grid grid-cols-1 gap-x-8 @4xl:grid-cols-3">
+					<fieldset v-for="group in modules" :key="group.module" class="mt-6">
 						<legend class="text-[13px] font-bold text-muted">
 							{{ copy.modules[group.module] ?? group.module }}
 						</legend>

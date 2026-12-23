@@ -43,6 +43,8 @@ export const generalCopy = {
 		close: 'Close',
 		done: '{name} now owns this workspace. You are an Admin.',
 		failed: 'We could not transfer the workspace. Please try again.',
+		loadFailed: 'We could not load the members.',
+		retry: 'Try again',
 		noOne: 'There is no other active member to hand it to. Invite someone first.',
 	},
 	remove: {

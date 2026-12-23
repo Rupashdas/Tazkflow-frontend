@@ -55,7 +55,11 @@ async function load() {
 	try {
 		const { data } = await api.get(path)
 		invitation.value = data.data
-		name.value = data.data.name
+		// Invited without a name: the API then holds the address, or in older
+		// invitations the part before the @. Neither is what they are called.
+		const { name: invited, email } = data.data
+		const unnamed = invited.toLowerCase() === email.toLowerCase() || invited === email.split('@')[0]
+		name.value = unnamed ? '' : invited
 	} catch (error) {
 		const status = error.response?.status
 
@@ -79,6 +83,13 @@ async function accept() {
 	errors.value = {}
 	formError.value = ''
 
+	// The field can start empty, and the API's answer to that is not one to show.
+	if (!name.value.trim()) {
+		errors.value = { name: copy.nameRequired }
+		working.value = false
+		return
+	}
+
 	try {
 		await ensureCsrfCookie()
 		const { data } = await api.post(`${path}/accept`, {
@@ -91,6 +102,12 @@ async function accept() {
 		auth.setUser(data.data)
 		await enter(invitation.value.workspace.slug)
 	} catch (error) {
+		// They registered somewhere else after this page loaded: show sign in instead.
+		if (error.response?.status === 409) {
+			invitation.value.account_exists = true
+			return
+		}
+
 		errors.value = fieldErrors(error)
 		if (Object.keys(errors.value).length === 0) {
 			formError.value = errorMessage(error, copy.failed)

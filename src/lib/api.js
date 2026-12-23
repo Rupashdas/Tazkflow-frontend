@@ -49,8 +49,12 @@ export function fieldErrors(error) {
 	return out
 }
 
-/** The server's own message (403, 429 …), or the screen's fallback. */
+/**
+ * The server's own message (403, 409, 429 …), or the screen's fallback. On a 5xx
+ * the message is Laravel's: the raw exception in debug, "Server Error" outside it.
+ */
 export function errorMessage(error, fallback) {
+	if (error?.response?.status >= 500) return fallback
 	return error?.response?.data?.message ?? fallback
 }
 

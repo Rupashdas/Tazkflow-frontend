@@ -42,6 +42,16 @@ defineProps({
 				</button>
 			</div>
 
+			<input
+				v-model="row.name"
+				type="text"
+				:placeholder="copy.namePlaceholder"
+				:aria-label="copy.nameLabel"
+				autocomplete="off"
+				maxlength="255"
+				class="mt-2 h-11 w-full rounded-control border border-border-strong bg-surface px-4 text-[16px] text-text placeholder:text-muted"
+			/>
+
 			<p v-if="row.error" class="mt-2 text-[14px] text-danger-text">{{ row.error }}</p>
 		</div>
 

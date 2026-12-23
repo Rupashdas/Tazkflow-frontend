@@ -5,10 +5,10 @@ import { membersCopy } from './copy'
 
 const copy = membersCopy.inviteRows
 
-const blank = (roleId) => ({ email: '', roleId, error: '' })
+const blank = (roleId) => ({ name: '', email: '', roleId, error: '' })
 
 /**
- * The rows of an invite form — one email and role each — and sending them.
+ * The rows of an invite form — an email, a role and an optional name each — and sending them.
  * Shared by the setup wizard and the Invite people dialog.
  *
  * roles: a ref of the roles this person may hand out.
@@ -49,7 +49,7 @@ export function useInviteForm(roles) {
 
 		event.preventDefault()
 		const roleId = rows.value[index]?.roleId || defaultRoleId.value
-		rows.value.splice(index, 1, ...parts.map((email) => ({ email, roleId, error: '' })))
+		rows.value.splice(index, 1, ...parts.map((email) => ({ ...blank(roleId), email })))
 	}
 
 	function reset() {
@@ -74,10 +74,13 @@ export function useInviteForm(roles) {
 
 				try {
 					await api.post('/api/invitations', {
-						name: row.email.split('@')[0],
+						// The API needs a name. The address is the honest stand-in: a guess
+						// from it would greet them wrongly and end up as their account name.
+						name: row.name.trim() || row.email.trim(),
 						email: row.email.trim(),
 						role_id: Number(row.roleId),
 					})
+					row.name = ''
 					row.email = ''
 				} catch (error) {
 					// The unauthorized handler is already taking them to sign in;
@@ -86,7 +89,7 @@ export function useInviteForm(roles) {
 
 					failed += 1
 					const errors = fieldErrors(error)
-					row.error = errors.email ?? errors.role_id ?? errorMessage(error, copy.rowFailed)
+					row.error = errors.email ?? errors.name ?? errors.role_id ?? errorMessage(error, copy.rowFailed)
 				}
 			}
 		} catch (error) {
