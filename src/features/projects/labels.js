@@ -15,3 +15,16 @@ export const PRIORITIES = {
 
 /** For SelectField. */
 export const optionsOf = (labels) => Object.entries(labels).map(([value, { label }]) => ({ value, label }))
+
+/** Project roles, highest first. */
+export const ROLE_LABELS = {
+	owner: { label: 'Owner', hint: 'Everything, also deleting the project' },
+	admin: { label: 'Admin', hint: 'Settings, people and the board' },
+	member: { label: 'Member', hint: 'Work on tasks, comments and files' },
+	viewer: { label: 'Viewer', hint: 'Read only' },
+}
+
+const ROLES = Object.keys(ROLE_LABELS)
+
+/** The roles someone may hand out: their own and everything below it. */
+export const rolesUpTo = (role) => ROLES.slice(ROLES.indexOf(role)).map((value) => ({ value, ...ROLE_LABELS[value] }))

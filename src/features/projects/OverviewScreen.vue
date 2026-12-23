@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { formatDay } from '@/lib/intl'
+import ProjectPeople from './ProjectPeople.vue'
 import { PRIORITIES, STATUSES } from './labels'
 import { projectsCopy } from './copy'
 
@@ -27,5 +28,7 @@ const facts = computed(() => [
 				</div>
 			</dl>
 		</section>
+
+		<ProjectPeople :project="project" />
 	</div>
 </template>
