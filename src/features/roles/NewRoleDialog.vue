@@ -30,8 +30,15 @@ watch(open, (isOpen) => {
 })
 
 async function create() {
-	saving.value = true
 	error.value = ''
+	// Said on the field rather than by dimming the button: a disabled button
+	// drops out of the tab order, so someone on the keyboard cannot reach it to
+	// find out why pressing it does nothing.
+	if (label.value.trim() === '') {
+		error.value = copy.nameRequired
+		return
+	}
+	saving.value = true
 
 	// The key never shows; a name in another script still needs a valid one.
 	const name = slugify(label.value, 50) || `role-${Date.now().toString(36)}`
@@ -59,7 +66,7 @@ async function create() {
 			<TextField v-model="label" :label="copy.name" :hint="copy.nameHint" autocomplete="off" :error="error" />
 			<div class="mt-7 flex justify-end gap-3">
 				<Button variant="secondary" @click="open = false">{{ copy.cancel }}</Button>
-				<Button type="submit" :loading="saving" :disabled="label.trim() === ''">{{ copy.submit }}</Button>
+				<Button type="submit" :loading="saving">{{ copy.submit }}</Button>
 			</div>
 		</form>
 	</Dialog>

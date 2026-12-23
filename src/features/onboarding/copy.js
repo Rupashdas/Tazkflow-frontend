@@ -24,6 +24,7 @@ export const onboardingCopy = {
 		title: 'Start your first project',
 		subtitle: 'One piece of work with its own tasks, files and people.',
 		name: 'Project name',
+		nameRequired: 'Give your project a name.',
 		nameHint: 'For example “Website redesign”.',
 		color: 'Colour',
 		later: "I'll do this later",

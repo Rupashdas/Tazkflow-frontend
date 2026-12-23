@@ -47,6 +47,7 @@ export const rolesCopy = {
 		title: 'New role',
 		description: 'Give it a name now. You choose its permissions on the next screen.',
 		name: 'Name',
+		nameRequired: 'Give the role a name.',
 		nameHint: 'For example: Project lead, Contractor.',
 		nameTaken: 'A role with this name already exists.',
 		cancel: 'Cancel',

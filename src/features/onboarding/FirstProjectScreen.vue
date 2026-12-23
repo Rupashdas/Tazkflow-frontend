@@ -19,6 +19,7 @@ const color = ref(DEFAULT_PROJECT_COLOR)
 const { saving, errors, formError, create } = useCreateProject({
 	failed: copy.failed,
 	madeNotOpened: copy.madeNotOpened,
+	nameRequired: copy.nameRequired,
 	replace: true,
 })
 
@@ -35,7 +36,7 @@ const finish = () => router.replace(`/${route.params.workspace}`)
 			<TonePicker v-model="color" :label="copy.color" />
 			<div class="flex items-center justify-between gap-3.5 border-t border-divider pt-6.5">
 				<Button variant="ghost" :disabled="saving" @click="finish()">{{ copy.later }}</Button>
-				<Button type="submit" :loading="saving" :disabled="name.trim() === ''">{{ copy.submit }}</Button>
+				<Button type="submit" :loading="saving">{{ copy.submit }}</Button>
 			</div>
 		</form>
 	</WizardLayout>

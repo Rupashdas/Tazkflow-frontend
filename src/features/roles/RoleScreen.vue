@@ -55,6 +55,9 @@ function remember(updated) {
 }
 
 async function saveLabel() {
+	// The button is dimmed then, but it stays in the tab order and Enter in the
+	// field still submits, so the no-op is refused here rather than by disabling.
+	if (label.value.trim() === role.value.label) return
 	savingLabel.value = true
 	labelError.value = ''
 	try {
@@ -202,7 +205,7 @@ async function destroy() {
 					<div class="flex-1">
 						<TextField v-model="label" :label="copy.name" autocomplete="off" :error="labelError" />
 					</div>
-					<Button type="submit" variant="secondary" :loading="savingLabel" :disabled="label.trim() === role.label">
+					<Button type="submit" variant="secondary" :loading="savingLabel" :inactive="label.trim() === role.label">
 						{{ copy.save }}
 					</Button>
 				</div>

@@ -9,10 +9,10 @@ export const DEFAULT_PROJECT_COLOR = 'sky'
 /**
  * Creates a project, then opens it. The wizard and the "New project" dialog share this.
  *
- * `failed` and `madeNotOpened` are the caller's messages. `replace` keeps the
- * form out of the browser history.
+ * `failed`, `madeNotOpened` and `nameRequired` are the caller's messages.
+ * `replace` keeps the form out of the browser history.
  */
-export function useCreateProject({ failed, madeNotOpened, replace = false }) {
+export function useCreateProject({ failed, madeNotOpened, nameRequired, replace = false }) {
 	const router = useRouter()
 	const queryClient = useQueryClient()
 	const workspace = useWorkspaceStore()
@@ -35,6 +35,14 @@ export function useCreateProject({ failed, madeNotOpened, replace = false }) {
 	/** True once the person is on the project's page. */
 	async function create(fields) {
 		if (saving.value) return false
+		// Said on the field rather than by dimming the button: a disabled button
+		// drops out of the tab order, so someone on the keyboard cannot reach it
+		// to find out why pressing it does nothing.
+		if (fields.name.trim() === '') {
+			errors.value = { name: nameRequired }
+			formError.value = ''
+			return false
+		}
 		saving.value = true
 		errors.value = {}
 		formError.value = ''

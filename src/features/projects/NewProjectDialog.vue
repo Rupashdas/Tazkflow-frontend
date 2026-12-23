@@ -15,6 +15,7 @@ const form = reactive({ name: '', description: '', color: DEFAULT_PROJECT_COLOR 
 const { saving, errors, formError, create, reset } = useCreateProject({
 	failed: copy.failed,
 	madeNotOpened: copy.madeNotOpened,
+	nameRequired: copy.nameRequired,
 })
 
 watch(open, (isOpen) => {
@@ -38,7 +39,7 @@ async function submit() {
 			<TonePicker v-model="form.color" :label="copy.color" />
 			<div class="flex justify-end gap-3">
 				<Button variant="secondary" @click="open = false">{{ copy.cancel }}</Button>
-				<Button type="submit" :loading="saving" :disabled="form.name.trim() === ''">{{ copy.submit }}</Button>
+				<Button type="submit" :loading="saving">{{ copy.submit }}</Button>
 			</div>
 		</form>
 	</Dialog>

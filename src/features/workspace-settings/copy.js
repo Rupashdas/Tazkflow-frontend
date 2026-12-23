@@ -13,6 +13,7 @@ export const generalCopy = {
 		save: 'Save',
 		nameSaved: 'Workspace renamed to {name}.',
 		saveFailed: 'We could not save that. Please try again.',
+		urlRequired: 'Give the workspace an address.',
 		urlHint: 'Lower-case letters, numbers and hyphens. Links with the old URL will stop working.',
 		urlSaved: 'This workspace now lives at tazkflow.app/{slug}.',
 		dangerTitle: 'Danger zone',

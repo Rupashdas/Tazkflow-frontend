@@ -30,6 +30,7 @@ export const projectsCopy = {
 		title: 'New project',
 		description: 'You will be its owner. You can add people next.',
 		name: 'Project name',
+		nameRequired: 'Give the project a name.',
 		about: 'What is it about?',
 		aboutHint: 'Optional.',
 		color: 'Colour',

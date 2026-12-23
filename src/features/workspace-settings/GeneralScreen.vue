@@ -46,6 +46,9 @@ function remember(updated) {
 }
 
 async function saveName() {
+	// The button is dimmed then, but it stays in the tab order and Enter in the
+	// field still submits, so the no-op is refused here rather than by disabling.
+	if (name.value.trim() === workspace.name) return
 	savingName.value = true
 	nameError.value = ''
 	try {
@@ -80,10 +83,20 @@ function onSlugInput(input) {
 }
 
 async function saveSlug() {
-	const old = workspace.value.slug
-	slug.value = trimDashes(slug.value)
-	savingSlug.value = true
 	slugError.value = ''
+	slug.value = trimDashes(slug.value)
+	// An address of nothing, or of dashes alone, is said on the field rather
+	// than by dimming the button: a disabled button drops out of the tab order,
+	// so someone on the keyboard cannot reach it to find out why it does nothing.
+	if (slug.value === '') {
+		slugError.value = copy.urlRequired
+		return
+	}
+	// The button is dimmed then, but it stays in the tab order and Enter in the
+	// field still submits, so the no-op is refused here rather than by disabling.
+	if (slug.value === workspace.value.slug) return
+	const old = workspace.value.slug
+	savingSlug.value = true
 
 	try {
 		const { data } = await api.patch('/api/workspace', { slug: slug.value })
@@ -169,7 +182,7 @@ async function leave() {
 							<div class="flex-1">
 								<TextField v-model="name" :label="copy.name" autocomplete="organization" :error="nameError" />
 							</div>
-							<Button type="submit" variant="secondary" :loading="savingName" :disabled="name.trim() === workspace.name">
+							<Button type="submit" variant="secondary" :loading="savingName" :inactive="name.trim() === workspace.name">
 								{{ copy.save }}
 							</Button>
 						</div>
@@ -197,7 +210,7 @@ async function leave() {
 									@input="onSlugInput($event.target)"
 								/>
 							</div>
-							<Button type="submit" variant="secondary" :loading="savingSlug" :disabled="trimDashes(slug) === workspace.slug || slug === ''">
+							<Button type="submit" variant="secondary" :loading="savingSlug" :inactive="trimDashes(slug) === workspace.slug">
 								{{ copy.save }}
 							</Button>
 						</div>
