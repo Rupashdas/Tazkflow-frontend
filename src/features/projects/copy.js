@@ -70,6 +70,7 @@ export const projectsCopy = {
 		color: 'Colour',
 		save: 'Save changes',
 		saved: 'Project saved',
+		nameRequired: 'Give the project a name.',
 		dangerTitle: 'Archive or delete',
 		archiveTitle: 'Archive this project',
 		archiveBody: 'It leaves the lists and becomes read-only. You can bring it back at any time.',

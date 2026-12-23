@@ -59,8 +59,16 @@ function remember(updated) {
 
 async function save() {
 	if (!dirty.value) return
-	saving.value = true
+	// Every attempt starts clean, so a complaint from the last one cannot linger
+	// next to a field that has since been fixed.
 	errors.value = {}
+	// Checked here rather than by dimming the button, so an empty name says what
+	// is wrong instead of leaving someone guessing why Save does nothing.
+	if (form.name.trim() === '') {
+		errors.value = { name: copy.nameRequired }
+		return
+	}
+	saving.value = true
 	try {
 		const { data } = await api.patch(`/api/projects/${props.project.id}`, changed.value)
 		load(data.data)
@@ -149,7 +157,7 @@ async function remove() {
 						<TextArea v-model="form.description" :label="copy.about" :rows="7" :error="errors.description" />
 					</div>
 					<div class="mt-auto flex pt-5">
-						<Button type="submit" :loading="saving" :disabled="!dirty || form.name.trim() === ''">{{ copy.save }}</Button>
+						<Button type="submit" :loading="saving" :inactive="!dirty">{{ copy.save }}</Button>
 					</div>
 				</section>
 
