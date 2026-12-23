@@ -1,4 +1,6 @@
 <script setup>
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import { FolderKanban, Home, Settings } from 'lucide-vue-next'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import { workspaceCopy } from '@/features/workspaces/copy'
@@ -11,6 +13,18 @@ import UserMenu from './UserMenu.vue'
  */
 const copy = workspaceCopy.shell
 const workspace = useWorkspaceStore()
+const route = useRoute()
+
+/**
+ * Whether a project's own pages count as "Projects". Vue Router cannot answer
+ * this: `projects` and `projects/:project` are sibling route records, not one
+ * inside the other, so neither active-class nor exact-active-class matches
+ * across them and the sidebar would show nothing selected on a project page.
+ */
+const inProjects = computed(() => {
+	const base = `/${workspace.slug}/projects`
+	return route.path === base || route.path.startsWith(`${base}/`)
+})
 
 const linkClass = 'flex h-10 items-center gap-3 rounded-nav px-3 text-[15px] text-secondary hover:bg-border/60 hover:text-text'
 const activeClass = 'bg-surface font-bold text-accent-text shadow-card hover:bg-surface hover:text-accent-text'
@@ -25,7 +39,7 @@ const activeClass = 'bg-surface font-bold text-accent-text shadow-card hover:bg-
 				<Home class="size-[18px]" aria-hidden="true" />
 				{{ copy.home }}
 			</RouterLink>
-			<RouterLink :to="`/${workspace.slug}/projects`" :class="linkClass" :exact-active-class="activeClass">
+			<RouterLink :to="`/${workspace.slug}/projects`" :class="[linkClass, inProjects ? activeClass : '']">
 				<FolderKanban class="size-[18px]" aria-hidden="true" />
 				{{ copy.projects }}
 			</RouterLink>

@@ -37,4 +37,23 @@ export const projectsCopy = {
 		submit: 'Create project',
 		failed: 'We could not create the project. Please try again.',
 	},
+	layout: {
+		tabsLabel: 'Project pages',
+		tabs: { overview: 'Overview' },
+		archived: 'This project is archived. You can read it, but nothing in it can change.',
+		missingTitle: 'We could not find that project',
+		missingBody: 'It may have been deleted, or you are not in it.',
+		back: 'All projects',
+		errorTitle: 'We could not load this project',
+		retry: 'Try again',
+	},
+	overview: {
+		about: 'About',
+		noDescription: 'No description yet.',
+		status: 'Status',
+		priority: 'Priority',
+		starts: 'Starts',
+		ends: 'Ends',
+		notSet: 'Not set',
+	},
 }

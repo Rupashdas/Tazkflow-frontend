@@ -1,5 +1,5 @@
 import { computed, unref } from 'vue'
-import { keepPreviousData, useInfiniteQuery } from '@tanstack/vue-query'
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/vue-query'
 import { api } from '@/lib/api'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 
@@ -20,5 +20,21 @@ export function useProjects({ segment, sort, search }) {
 			return data
 		},
 		getNextPageParam: (last) => (last.meta.current_page < last.meta.last_page ? last.meta.current_page + 1 : undefined),
+	})
+}
+
+/** One project. The id may be null (AppLayout asks on every page), and then nothing is fetched. */
+export function useProject(id) {
+	const workspace = useWorkspaceStore()
+	const slug = computed(() => workspace.slug)
+	const key = computed(() => (unref(id) ? Number(unref(id)) : null))
+
+	return useQuery({
+		queryKey: ['workspace', slug, 'projects', key],
+		enabled: computed(() => slug.value !== null && key.value !== null),
+		queryFn: async () => {
+			const { data } = await api.get(`/api/projects/${key.value}`)
+			return data.data
+		},
 	})
 }

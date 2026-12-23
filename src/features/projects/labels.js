@@ -5,3 +5,10 @@ export const STATUSES = {
 	on_hold: { label: 'On hold', tone: 'gold' },
 	completed: { label: 'Completed', tone: 'lime' },
 }
+
+export const PRIORITIES = {
+	urgent: { label: 'Urgent', tone: 'coral' },
+	high: { label: 'High', tone: 'gold' },
+	medium: { label: 'Medium', tone: 'sky' },
+	low: { label: 'Low', tone: 'slate' },
+}

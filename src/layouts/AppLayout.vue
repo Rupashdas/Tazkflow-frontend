@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
 import { ChevronRight, Menu, Search, X } from 'lucide-vue-next'
 import { workspaceCopy } from '@/features/workspaces/copy'
+import { useProject } from '@/features/projects/queries'
 import AppSidebar from './AppSidebar.vue'
 import AppRail from './AppRail.vue'
 import SettingsNav from './SettingsNav.vue'
@@ -15,6 +16,7 @@ const copy = workspaceCopy.shell
 const barCopy = layoutCopy.topBar
 const route = useRoute()
 const groups = useNavGroups()
+const { data: project } = useProject(computed(() => route.params.project))
 
 const drawerOpen = ref(false)
 const main = ref(null)
@@ -53,6 +55,14 @@ const crumbs = computed(() => {
 	for (const group of groups.value) {
 		const item = group.items.find((entry) => route.path.startsWith(entry.to))
 		if (item) return [{ label: barCopy.settings }, { label: group.label }, { label: item.label, to: item.to }]
+	}
+	if (route.params.project) {
+		// The last crumb is also the page's accessible name, so it must be a real
+		// word: while the project loads, and on one that is gone, "Projects" alone
+		// says where you are. An ellipsis would be read out, and would stay on a 404.
+		const name = project.value?.name
+		if (!name) return [{ label: copy.projects }]
+		return [{ label: copy.projects }, { label: name, to: `/${route.params.workspace}/projects/${route.params.project}` }]
 	}
 	if (route.name === 'projects') return [{ label: copy.projects }]
 	return [{ label: copy.home }]

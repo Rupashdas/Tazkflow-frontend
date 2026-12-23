@@ -94,6 +94,18 @@ export const router = createRouter({
 					component: () => import('@/features/projects/ProjectsScreen.vue'),
 				},
 				{
+					path: 'projects/:project(\\d+)',
+					component: () => import('@/features/projects/ProjectLayout.vue'),
+					children: [
+						{ path: '', name: 'project', redirect: (to) => ({ name: 'project-overview', params: to.params }) },
+						{
+							path: 'overview',
+							name: 'project-overview',
+							component: () => import('@/features/projects/OverviewScreen.vue'),
+						},
+					],
+				},
+				{
 					path: 'account',
 					component: () => import('@/layouts/SettingsLayout.vue'),
 					children: [
