@@ -1,4 +1,5 @@
 <script setup>
+import { useId } from 'vue'
 import { Plus, X } from 'lucide-vue-next'
 import SelectField from '@/ui/SelectField.vue'
 import { membersCopy } from './copy'
@@ -10,6 +11,8 @@ defineProps({
 	form: { type: Object, required: true },
 	roleOptions: { type: Array, required: true },
 })
+
+const id = useId()
 </script>
 
 <template>
@@ -26,6 +29,7 @@ defineProps({
 					class="h-11 min-w-0 flex-1 rounded-control border bg-surface px-4 text-[16px] text-text placeholder:text-muted max-md:basis-full"
 					:class="row.error ? 'border-danger' : 'border-border-strong'"
 					:aria-invalid="row.error ? 'true' : undefined"
+					:aria-describedby="row.error ? `${id}-error-${index}` : undefined"
 					@paste="form.onPaste($event, index)"
 				/>
 
@@ -47,12 +51,13 @@ defineProps({
 				type="text"
 				:placeholder="copy.namePlaceholder"
 				:aria-label="copy.nameLabel"
+				:aria-describedby="row.error ? `${id}-error-${index}` : undefined"
 				autocomplete="off"
 				maxlength="255"
 				class="mt-2 h-11 w-full rounded-control border border-border-strong bg-surface px-4 text-[16px] text-text placeholder:text-muted"
 			/>
 
-			<p v-if="row.error" class="mt-2 text-[14px] text-danger-text">{{ row.error }}</p>
+			<p v-if="row.error" :id="`${id}-error-${index}`" class="mt-2 text-[14px] text-danger-text">{{ row.error }}</p>
 		</div>
 
 		<div class="flex flex-wrap items-center gap-4">

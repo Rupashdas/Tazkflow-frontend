@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { Lock, MoreHorizontal, RotateCcw, Search, SearchX, X } from 'lucide-vue-next'
@@ -61,13 +61,26 @@ const statusFilterOptions = [
 	{ value: 'deactivated', label: copy.deactivated },
 ]
 
-const { data, isPending, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useMembers({
+const { data, isPending, isError, isPlaceholderData, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useMembers({
 	search: searched,
 	role: roleFilter,
 	status: statusFilter,
 })
 
 const members = computed(() => data.value?.pages.flatMap((page) => page.data) ?? [])
+
+// What a search or filter found, said aloud: the focus stays on the control, so
+// nothing else would. Silent until the list has been narrowed or widened once.
+const narrowed = ref(false)
+watch([searched, roleFilter, statusFilter], () => (narrowed.value = true))
+const listStatus = computed(() => {
+	// While the next answer is on its way, the rows on screen are the old ones.
+	if (!narrowed.value || isPending.value || isPlaceholderData.value || isError.value) return ''
+	const count = members.value.length
+	if (count === 0) return searched.value ? fill(copy.noMatchTitle, { search: searched.value }) : copy.noFilterMatchTitle
+	if (hasNextPage.value) return fill(copy.shownSoFar, { count })
+	return count === 1 ? copy.shownOne : fill(copy.shown, { count })
+})
 
 const joined = (member) => copy.joined.replace('{date}', formatDate(member.joined_at, auth.user?.preferences))
 
@@ -88,12 +101,33 @@ function openMember(member) {
 	router.replace({ query: { ...route.query, member: String(member.id) } })
 }
 
-// Focus goes back to the name that opened the panel.
-function closeMember() {
+// Focus goes back to the name that opened the panel. Not before the panel is
+// gone: as a sheet it would pull focus straight back.
+async function closeMember() {
 	const id = selected.value?.id
-	router.replace({ query: { ...route.query, member: undefined } })
-	nextTick(() => document.querySelector(`[data-open-for="${id}"]`)?.focus())
+	await router.replace({ query: { ...route.query, member: undefined } })
+	await nextTick()
+	document.querySelector(`[data-open-for="${id}"]`)?.focus()
 }
+
+// The panel fits beside the list from 896px (56rem) of room. Below that it is a
+// sheet, which has to be a real dialog, so CSS alone cannot make the switch.
+const row = ref(null)
+const narrow = ref(false)
+watch(
+	row,
+	(element, _, onCleanup) => {
+		if (!element) return
+		const measure = () => {
+			narrow.value = element.clientWidth < 56 * parseFloat(getComputedStyle(document.documentElement).fontSize)
+		}
+		measure()
+		const observer = new ResizeObserver(measure)
+		observer.observe(element)
+		onCleanup(() => observer.disconnect())
+	},
+	{ flush: 'post' },
+)
 
 const toneOf = (member) => roleTone(member.role, member.is_owner)
 
@@ -173,16 +207,24 @@ function askRemove(member) {
 // back to that member's ⋯ button, or to the search box once the member is removed.
 let askedId = null
 const searchInput = ref(null)
-const removeReturnFocus = () =>
-	(askedId !== null && document.querySelector(`[data-actions-for="${askedId}"]`)) || searchInput.value
+const removeReturnFocus = () => {
+	// Asked from the sheet, which still holds focus: the dialog's own default puts
+	// it back on the panel's Remove button. The row behind is out of reach.
+	if (askedId !== null && narrow.value && selected.value) return null
+	return (askedId !== null && document.querySelector(`[data-actions-for="${askedId}"]`)) || searchInput.value
+}
 
 /** Whether the dialog still asks about this member. */
 const asksAbout = (member) => removing.value?.id === member.id
 
 const { mutate: remove, isPending: removingNow } = useMutation({
 	mutationFn: (member) => api.delete(`/api/members/${member.id}`),
-	onSuccess: (_, member) => {
+	onSuccess: async (_, member) => {
 		toast(fill(copy.removed, { name: member.name }))
+		// Their panel goes first, or as a sheet it would keep focus away from the search box.
+		if (route.query.member === String(member.id)) {
+			await router.replace({ query: { ...route.query, member: undefined } })
+		}
 		if (asksAbout(member)) {
 			askedId = null // the row is about to go
 			removing.value = null
@@ -201,6 +243,9 @@ const { mutate: remove, isPending: removingNow } = useMutation({
 
 <template>
 	<div>
+		<!-- Always here: a live region has to exist before its text changes. -->
+		<p class="sr-only" role="status">{{ listStatus }}</p>
+
 		<div class="mb-4 flex flex-wrap items-center gap-3 @max-xl:flex-col @max-xl:items-stretch">
 			<label class="relative block w-[340px] @max-xl:w-full">
 				<span class="sr-only">{{ copy.search }}</span>
@@ -224,7 +269,7 @@ const { mutate: remove, isPending: removingNow } = useMutation({
 			<button
 				v-if="filteredRole"
 				type="button"
-				:aria-label="copy.showEveryRole"
+				:aria-label="fill(copy.showEveryRole, { role: filteredRole.label })"
 				class="flex h-9 items-center gap-1.5 rounded-full pr-2.5 pl-3.5 text-[14px] font-extrabold"
 				:class="[roleTone(filteredRole).bg, roleTone(filteredRole).fg]"
 				@click="clearRole"
@@ -263,7 +308,7 @@ const { mutate: remove, isPending: removingNow } = useMutation({
 		</div>
 
 		<!-- The list, and beside it the open member. Below 896px of room the details slide over as a sheet. -->
-		<div v-else class="flex items-start gap-6">
+		<div v-else ref="row" class="flex items-start gap-6">
 			<!-- Load more sits with the list, so Tab reaches it before the panel beside it. -->
 			<div class="min-w-0 flex-1">
 				<ul class="@container">
@@ -359,7 +404,7 @@ const { mutate: remove, isPending: removingNow } = useMutation({
 				:role-editable="roleEditable(selected)"
 				:manageable="manageable(selected)"
 				:changing-role="changingRole && roleChange?.member.id === selected.id"
-				class="sticky top-20 w-[340px] shrink-0 @max-4xl:fixed @max-4xl:inset-y-0 @max-4xl:top-0 @max-4xl:right-0 @max-4xl:z-40 @max-4xl:w-[min(380px,100vw)] @max-4xl:overflow-y-auto @max-4xl:rounded-none @max-4xl:shadow-popover"
+				:sheet="narrow"
 				@close="closeMember"
 				@change-role="(roleId) => changeRole({ member: selected, roleId })"
 				@toggle-access="setAccess({ member: selected, isActive: !selected.is_active })"

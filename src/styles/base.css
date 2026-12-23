@@ -34,3 +34,19 @@ body {
 [tabindex='-1']:focus-visible {
   outline: none;
 }
+
+/* "Reduce motion": skeletons hold still. The spinner stops turning but keeps
+ * fading in and out, so a press still reads as busy and not as a broken ring. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse {
+    animation: none;
+  }
+  .animate-spin {
+    animation: busy-fade 2s ease-in-out infinite;
+  }
+}
+@keyframes busy-fade {
+  50% {
+    opacity: 0.25;
+  }
+}

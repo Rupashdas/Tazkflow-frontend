@@ -248,6 +248,10 @@ async function destroy() {
 					</fieldset>
 				</div>
 
+				<!-- The bar below appears behind every checkbox; this says that it did. Always
+				     here, because a live region has to exist before its text changes. -->
+				<p class="sr-only" role="status">{{ capabilitiesEditable && dirty ? copy.unsaved : '' }}</p>
+
 				<div v-if="capabilitiesEditable && dirty" class="mt-7 flex justify-end gap-3 border-t border-divider pt-6">
 					<Button variant="secondary" @click="discard">{{ copy.discard }}</Button>
 					<Button :loading="savingPermissions" @click="savePermissions">{{ copy.savePermissions }}</Button>

@@ -1,5 +1,6 @@
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, watch } from 'vue'
+import { DialogContent, DialogOverlay, DialogRoot, DialogTitle } from 'reka-ui'
 import { Check, Lock, Minus, X } from 'lucide-vue-next'
 import Avatar from '@/ui/Avatar.vue'
 import Button from '@/ui/Button.vue'
@@ -14,7 +15,10 @@ import { membersCopy } from './copy'
 /**
  * One member's details beside the list: their role, what that role allows,
  * and the actions the viewer may take. The list owns the actions; this only asks.
+ * With no room beside the list (sheet) it is a modal dialog over it instead.
  */
+defineOptions({ inheritAttrs: false })
+
 const props = defineProps({
 	member: { type: Object, required: true },
 	role: { type: Object, default: null }, // the member's role with its capabilities, when roles.view allows it
@@ -22,6 +26,7 @@ const props = defineProps({
 	roleEditable: { type: Boolean, default: false },
 	manageable: { type: Boolean, default: false },
 	changingRole: { type: Boolean, default: false },
+	sheet: { type: Boolean, default: false },
 })
 const emit = defineEmits(['close', 'change-role', 'toggle-access', 'remove'])
 
@@ -50,19 +55,38 @@ const abilities = computed(() => {
 
 // Focus moves to the panel when it opens or shows someone else, so a keyboard
 // or screen reader user lands on what they asked to see.
-const heading = ref(null)
-watch(
-	() => props.member.id,
-	() => nextTick(() => heading.value?.focus()),
-	{ immediate: true },
-)
+// Turning into a sheet, or back, builds the panel anew, so it takes focus again.
+let heading = null
+const focusHeading = () => heading?.focus()
+watch([() => props.member.id, () => props.sheet], () => nextTick(focusHeading), { immediate: true })
+
+// Land on the name, not on the close button. Closing: the list says where focus goes.
+const sheetAttrs = {
+	as: 'section',
+	'aria-describedby': undefined,
+	onOpenAutoFocus: (event) => {
+		event.preventDefault()
+		focusHeading()
+	},
+	onCloseAutoFocus: (event) => event.preventDefault(),
+}
 </script>
 
 <template>
-	<section
-		:aria-labelledby="`member-${member.id}-name`"
-		class="flex flex-col gap-5 rounded-card bg-surface-raised p-5"
-		@keydown.esc="emit('close')"
+	<DialogRoot :open="sheet" @update:open="(open) => open || emit('close')">
+	<Teleport to="body" :disabled="!sheet">
+	<!-- Under the z-50 of the dialogs it opens (Remove, the role list). -->
+	<DialogOverlay v-if="sheet" class="fixed inset-0 z-40 bg-overlay" />
+	<component
+		:is="sheet ? DialogContent : 'section'"
+		v-bind="sheet ? sheetAttrs : { 'aria-labelledby': `member-${member.id}-name` }"
+		class="flex flex-col gap-5 bg-surface-raised p-5"
+		:class="
+			sheet
+				? 'fixed inset-y-0 right-0 z-40 w-[min(380px,100vw)] overflow-y-auto shadow-popover'
+				: 'sticky top-20 w-[340px] shrink-0 rounded-card'
+		"
+		@keydown.esc="sheet || emit('close')"
 	>
 		<div class="flex items-start justify-between">
 			<Avatar :name="member.name" :src="member.avatar" size="lg" :tone="`${tone.bg} ${tone.fg}`" />
@@ -77,14 +101,16 @@ watch(
 		</div>
 
 		<div class="min-w-0">
-			<h2
-				:id="`member-${member.id}-name`"
-				ref="heading"
+			<!-- In the sheet the name also titles the dialog. -->
+			<component
+				:is="sheet ? DialogTitle : 'h2'"
+				v-bind="sheet ? { as: 'h2' } : { id: `member-${member.id}-name` }"
+				:ref="(el) => (heading = el?.$el ?? el)"
 				tabindex="-1"
 				class="text-[22px] leading-tight font-extrabold tracking-[-0.02em] break-words text-text outline-none"
 			>
 				{{ member.name }}
-			</h2>
+			</component>
 			<p class="mt-0.5 truncate text-[14px] text-secondary">{{ member.email }}</p>
 			<p class="mt-0.5 text-[13px] text-muted">{{ since }}</p>
 		</div>
@@ -148,5 +174,7 @@ watch(
 				{{ copy.remove }}
 			</Button>
 		</div>
-	</section>
+	</component>
+	</Teleport>
+	</DialogRoot>
 </template>

@@ -15,6 +15,8 @@ export const layoutCopy = {
 		invite: 'Invite people',
 		createWorkspace: 'Create a workspace',
 		empty: 'Nothing matches “{query}”.',
+		oneResult: '1 result',
+		results: '{count} results',
 		hint: '↑ ↓ to move, Enter to open, Esc to close',
 	},
 	settings: {

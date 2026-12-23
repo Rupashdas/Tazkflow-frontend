@@ -106,13 +106,14 @@ async function submit() {
 						autocomplete="off"
 						class="min-w-0 flex-1 bg-surface px-4 text-[16px] text-text outline-none!"
 						:aria-invalid="errors.slug ? 'true' : undefined"
+						aria-describedby="workspace-slug-help"
 						@input="onSlugInput($event.target)"
 						@blur="onSlugBlur"
 					/>
 				</div>
-				<p v-if="errors.slug" class="mt-2 text-[14px] text-danger-text">{{ errors.slug }}</p>
-				<p v-else-if="slugFromServer" class="mt-2 text-[14px] text-muted" role="status">{{ copy.slugAuto }}</p>
-				<p v-else class="mt-2 text-[14px] text-muted">{{ copy.slugHint }}</p>
+				<p v-if="errors.slug" id="workspace-slug-help" class="mt-2 text-[14px] text-danger-text" role="alert">{{ errors.slug }}</p>
+				<p v-else-if="slugFromServer" id="workspace-slug-help" class="mt-2 text-[14px] text-muted" role="status">{{ copy.slugAuto }}</p>
+				<p v-else id="workspace-slug-help" class="mt-2 text-[14px] text-muted">{{ copy.slugHint }}</p>
 			</div>
 
 			<div class="flex gap-3.5 rounded-card border border-accent-soft bg-accent-soft p-4.5">

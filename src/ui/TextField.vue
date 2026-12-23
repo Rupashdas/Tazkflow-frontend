@@ -33,7 +33,7 @@ const id = useId()
 
 		<!-- Never colour alone: an invalid field also gets a red border and
 		     aria-invalid, so it reads for everyone. -->
-		<p v-if="error" :id="`${id}-help`" class="mt-2 text-[14px] text-danger-text">{{ error }}</p>
+		<p v-if="error" :id="`${id}-help`" class="mt-2 text-[14px] text-danger-text" role="alert">{{ error }}</p>
 		<p v-else-if="hint" :id="`${id}-help`" class="mt-2 text-[14px] text-muted">{{ hint }}</p>
 	</div>
 </template>

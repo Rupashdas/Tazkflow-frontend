@@ -201,9 +201,9 @@ async function leave() {
 								{{ copy.save }}
 							</Button>
 						</div>
-						<p id="workspace-slug-help" class="mt-2 text-[14px]" :class="slugError ? 'text-danger-text' : 'text-muted'">
-							{{ slugError || copy.urlHint }}
-						</p>
+						<!-- Two elements, so the error arrives as a new alert rather than a hint that changed. -->
+						<p v-if="slugError" id="workspace-slug-help" class="mt-2 text-[14px] text-danger-text" role="alert">{{ slugError }}</p>
+						<p v-else id="workspace-slug-help" class="mt-2 text-[14px] text-muted">{{ copy.urlHint }}</p>
 					</form>
 				</div>
 			</div>

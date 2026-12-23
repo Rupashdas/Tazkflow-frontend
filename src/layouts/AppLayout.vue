@@ -32,6 +32,21 @@ watch(
 	},
 )
 
+// A new page replaces <main> under a focus still on the link that asked for it,
+// so move there. The path only: ?member=, ?role= and ?tab= stay on the page.
+// The timeout lets a closing menu or palette hand focus back first. Focus already
+// inside the page or a dialog was put there on purpose, so it stays.
+watch(
+	() => route.path,
+	() =>
+		setTimeout(() => {
+			const active = document.activeElement
+			if (!main.value || main.value.contains(active) || active?.closest('[role="dialog"]')) return
+			main.value.focus({ preventScroll: true })
+		}),
+	{ flush: 'post' },
+)
+
 // Where the open page sits: Home, or Settings › group › page. A role's own
 // page counts as Roles, the page it is opened from.
 const crumbs = computed(() => {
@@ -170,7 +185,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 				</button>
 			</header>
 
-			<main id="main" ref="main" tabindex="-1" class="min-w-0 flex-1">
+			<!-- Named after the page, so that is what is read when focus lands here. -->
+			<main id="main" ref="main" tabindex="-1" :aria-label="crumbs.at(-1).label" class="min-w-0 flex-1">
 				<RouterView />
 			</main>
 		</div>

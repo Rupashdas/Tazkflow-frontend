@@ -93,6 +93,14 @@ function choose(item) {
 	item.run()
 }
 
+// Focus stays in the input, so how many matched has to be said on its own.
+const status = computed(() => {
+	if (!query.value.trim()) return ''
+	const count = results.value.length
+	if (count === 0) return fill(copy.empty, { query: query.value })
+	return count === 1 ? copy.oneResult : fill(copy.results, { count })
+})
+
 const activeId = computed(() => results.value[highlighted.value]?.id)
 
 function scrollIntoView() {
@@ -115,7 +123,7 @@ watch(highlighted, () => requestAnimationFrame(scrollIntoView))
 					<input
 						v-model="query"
 						role="combobox"
-						aria-expanded="true"
+						:aria-expanded="results.length > 0"
 						:aria-controls="listId"
 						:aria-activedescendant="activeId"
 						aria-autocomplete="list"
@@ -147,10 +155,13 @@ watch(highlighted, () => requestAnimationFrame(scrollIntoView))
 							<span v-if="item.hint" class="truncate text-[13px] text-muted">{{ item.hint }}</span>
 						</div>
 					</div>
-					<p v-if="results.length === 0" class="px-3 py-8 text-center text-secondary">
+					<!-- Hidden from readers: the status line below says it. -->
+					<p v-if="results.length === 0" class="px-3 py-8 text-center text-secondary" aria-hidden="true">
 						{{ fill(copy.empty, { query }) }}
 					</p>
 				</div>
+
+				<p class="sr-only" role="status">{{ status }}</p>
 
 				<p class="border-t border-divider px-5 py-2.5 text-[13px] text-muted max-md:hidden">{{ copy.hint }}</p>
 			</DialogContent>

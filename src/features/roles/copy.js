@@ -29,6 +29,7 @@ export const rolesCopy = {
 		notYours: 'You don’t have this permission yourself, so you can’t give it.',
 		savePermissions: 'Save permissions',
 		discard: 'Discard',
+		unsaved: 'You have unsaved changes. Save permissions is after the last checkbox.',
 		permissionsSaved: 'Permissions saved.',
 		permissionsFailed: 'We could not save the permissions. Please try again.',
 		permissionsLoadFailed: 'We could not load the permissions.',
