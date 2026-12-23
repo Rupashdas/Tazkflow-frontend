@@ -27,19 +27,21 @@ const status = ref('idle') // 'idle' | 'saving' | 'saved' | 'failed'
 
 // What the server last confirmed. A failed save falls back to this, not to
 // whatever was on screen when the page opened.
-let lastSaved = { ...auth.user.preferences }
+let lastSaved = { ...auth.user?.preferences }
 // Only the newest request may decide what the screen shows: clicking four
 // accents quickly must end on the fourth, whatever order the answers arrive in.
 let latest = 0
 
 function show(preferences) {
+	// A save answered after signing out must not bring a half-empty user back.
+	if (!auth.user) return
 	// setUser applies appearance and accent to <html> as well.
 	auth.setUser({ ...auth.user, preferences })
 }
 
 async function save(changes) {
 	const request = ++latest
-	show({ ...auth.user.preferences, ...changes })
+	show({ ...auth.user?.preferences, ...changes })
 	status.value = 'saving'
 
 	try {
@@ -53,7 +55,7 @@ async function save(changes) {
 		// Only the fields this request sent go back. Another field changed a
 		// moment earlier may still be on its way and must keep its new value.
 		const reverted = Object.fromEntries(Object.keys(changes).map((key) => [key, lastSaved[key]]))
-		show({ ...auth.user.preferences, ...reverted })
+		show({ ...auth.user?.preferences, ...reverted })
 		status.value = 'failed'
 	}
 }
@@ -78,7 +80,7 @@ const swatch = {
 // elsewhere may use a newer name than this browser knows (Asia/Kolkata for
 // Asia/Calcutta). Both are added, so the saved value is always in the list.
 const timezones = [
-	...new Set(['UTC', auth.user.preferences.timezone, ...Intl.supportedValuesOf('timeZone')].filter(Boolean)),
+	...new Set(['UTC', auth.user?.preferences.timezone, ...Intl.supportedValuesOf('timeZone')].filter(Boolean)),
 ]
 const timezoneQuery = ref('')
 
@@ -122,7 +124,7 @@ const timeFormats = ['12', '24'].map((value) => ({ value, label: copy.timeFormat
 				</div>
 
 				<SegmentedControl
-					:model-value="auth.user.preferences.appearance"
+					:model-value="auth.user?.preferences.appearance"
 					:options="appearances"
 					labelled-by="appearance-label"
 					@update:model-value="save({ appearance: $event })"
@@ -136,7 +138,7 @@ const timeFormats = ['12', '24'].map((value) => ({ value, label: copy.timeFormat
 				</div>
 
 				<RadioGroupRoot
-					:model-value="auth.user.preferences.palette"
+					:model-value="auth.user?.preferences.palette"
 					aria-labelledby="accent-label"
 					orientation="horizontal"
 					class="flex shrink-0 gap-2.5"
@@ -153,7 +155,7 @@ const timeFormats = ['12', '24'].map((value) => ({ value, label: copy.timeFormat
 					>
 						<!-- A tick as well as the ring: the choice never rests on colour alone. -->
 						<Check
-							v-if="auth.user.preferences.palette === accent"
+							v-if="auth.user?.preferences.palette === accent"
 							class="size-4 text-accent-contrast"
 							aria-hidden="true"
 						/>
@@ -168,7 +170,7 @@ const timeFormats = ['12', '24'].map((value) => ({ value, label: copy.timeFormat
 				</div>
 
 				<ComboboxRoot
-					:model-value="auth.user.preferences.timezone"
+					:model-value="auth.user?.preferences.timezone"
 					ignore-filter
 					@update:open="(isOpen) => isOpen && (timezoneQuery = '')"
 					class="w-[300px] shrink-0 @max-xl:w-full"
@@ -205,7 +207,7 @@ const timeFormats = ['12', '24'].map((value) => ({ value, label: copy.timeFormat
 								>
 									<span class="flex-1 truncate">{{ zoneLabel(zone) }}</span>
 									<Check
-										v-if="zone === auth.user.preferences.timezone"
+										v-if="zone === auth.user?.preferences.timezone"
 										class="size-4 shrink-0 text-accent-text"
 										aria-hidden="true"
 									/>
@@ -219,7 +221,7 @@ const timeFormats = ['12', '24'].map((value) => ({ value, label: copy.timeFormat
 			<div class="flex items-center justify-between gap-6 p-6 @max-xl:flex-col @max-xl:items-start">
 				<p id="week-start-label" class="text-[15px] font-semibold text-text">{{ copy.weekStart }}</p>
 				<SegmentedControl
-					:model-value="auth.user.preferences.week_start"
+					:model-value="auth.user?.preferences.week_start"
 					:options="weekStarts"
 					labelled-by="week-start-label"
 					@update:model-value="save({ week_start: $event })"
@@ -229,7 +231,7 @@ const timeFormats = ['12', '24'].map((value) => ({ value, label: copy.timeFormat
 			<div class="flex items-center justify-between gap-6 p-6 @max-xl:flex-col @max-xl:items-start">
 				<p id="time-format-label" class="text-[15px] font-semibold text-text">{{ copy.timeFormat }}</p>
 				<SegmentedControl
-					:model-value="String(auth.user.preferences.time_format)"
+					:model-value="String(auth.user?.preferences.time_format)"
 					:options="timeFormats"
 					labelled-by="time-format-label"
 					@update:model-value="save({ time_format: $event })"

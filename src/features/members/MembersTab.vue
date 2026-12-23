@@ -69,13 +69,13 @@ const { data, isPending, isError, refetch, hasNextPage, fetchNextPage, isFetchin
 
 const members = computed(() => data.value?.pages.flatMap((page) => page.data) ?? [])
 
-const joined = (member) => copy.joined.replace('{date}', formatDate(member.joined_at, auth.user.preferences))
+const joined = (member) => copy.joined.replace('{date}', formatDate(member.joined_at, auth.user?.preferences))
 
 const roleOptions = computed(() => grantableRoles.value.map((role) => ({ value: String(role.id), label: role.label })))
 
 /** Whether the row's actions (access, removal) are offered for this person. */
 const manageable = (member) =>
-	can('members.manage') && !member.is_owner && member.id !== auth.user.id && grantable(member.role)
+	can('members.manage') && !member.is_owner && member.id !== auth.user?.id && grantable(member.role)
 
 /** The role becomes a dropdown only when there is a role to pick. */
 const roleEditable = (member) => manageable(member) && roleOptions.value.length > 0
@@ -285,7 +285,7 @@ const { mutate: remove, isPending: removingNow } = useMutation({
 							<span class="min-w-0">
 								<span class="flex items-center gap-2 text-[15px] font-bold" :class="member.is_active ? 'text-text' : 'text-muted'">
 									<span class="truncate">{{ member.name }}</span>
-									<span v-if="member.id === auth.user.id" class="shrink-0 font-normal text-muted">{{ copy.you }}</span>
+									<span v-if="member.id === auth.user?.id" class="shrink-0 font-normal text-muted">{{ copy.you }}</span>
 								</span>
 								<span class="block truncate text-[13px] text-muted">{{ member.email }}</span>
 							</span>

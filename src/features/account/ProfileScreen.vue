@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import { useQueryClient } from '@tanstack/vue-query'
 import Avatar from '@/ui/Avatar.vue'
 import Button from '@/ui/Button.vue'
 import TextField from '@/ui/TextField.vue'
@@ -10,9 +11,17 @@ import { accountCopy } from './copy'
 
 const copy = accountCopy.profile
 const auth = useAuthStore()
+const queryClient = useQueryClient()
 
-const name = ref(auth.user.name)
-const jobTitle = ref(auth.user.title ?? '')
+/** Keep the account the API answered with. */
+function remember(user) {
+	auth.setUser(user)
+	// Workspace screens carry a copy of the name and photo (member rows, owner, invited by), in every workspace.
+	queryClient.invalidateQueries({ queryKey: ['workspace'] })
+}
+
+const name = ref(auth.user?.name ?? '')
+const jobTitle = ref(auth.user?.title ?? '')
 const errors = ref({})
 const formError = ref('')
 const saving = ref(false)
@@ -40,7 +49,7 @@ async function upload(event) {
 		const form = new FormData()
 		form.append('avatar', file)
 		const { data } = await api.post('/api/user/avatar', form)
-		auth.setUser(data.data)
+		remember(data.data)
 		toast(copy.photoSaved)
 	} catch (error) {
 		if (endsSession(error)) return
@@ -57,7 +66,7 @@ async function removePhoto() {
 	removing.value = true
 	try {
 		const { data } = await api.delete('/api/user/avatar')
-		auth.setUser(data.data)
+		remember(data.data)
 		toast(copy.photoRemoved)
 	} catch (error) {
 		if (endsSession(error)) return
@@ -79,7 +88,7 @@ async function submit() {
 			title: jobTitle.value.trim() || null,
 		})
 		// The sidebar reads the same user, so the new name shows there at once.
-		auth.setUser(data.data)
+		remember(data.data)
 		toast(copy.saved)
 	} catch (error) {
 		if (endsSession(error)) return
@@ -97,7 +106,7 @@ async function submit() {
 		<p class="mt-2 text-secondary">{{ copy.subtitle }}</p>
 
 		<section class="mt-8 flex items-center gap-6 rounded-card border border-border bg-surface p-7 shadow-card @max-xl:flex-col @max-xl:items-start max-md:p-5">
-			<Avatar :name="auth.user.name" :src="auth.user.avatar" size="lg" />
+			<Avatar :name="auth.user?.name" :src="auth.user?.avatar" size="lg" />
 			<div class="min-w-0 flex-1">
 				<p class="text-[15px] font-semibold text-text">{{ copy.photo }}</p>
 				<p class="mt-1 text-[14px]" :class="photoError ? 'text-danger-text' : 'text-muted'" :role="photoError ? 'alert' : undefined">
@@ -108,7 +117,7 @@ async function submit() {
 				<input ref="fileInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" @change="upload" />
 				<!-- One at a time: whichever answer arrived last would decide the photo. -->
 				<Button variant="secondary" :loading="uploading" :disabled="removing" @click="fileInput.click()">{{ copy.upload }}</Button>
-				<Button v-if="auth.user.avatar" variant="ghost" :loading="removing" :disabled="uploading" @click="removePhoto">
+				<Button v-if="auth.user?.avatar" variant="ghost" :loading="removing" :disabled="uploading" @click="removePhoto">
 					{{ copy.removePhoto }}
 				</Button>
 			</div>

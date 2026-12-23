@@ -94,18 +94,18 @@ async function changePassword() {
 			<div class="flex items-center justify-between gap-4">
 				<div class="min-w-0">
 					<h2 class="text-[20px] font-extrabold tracking-[-0.02em] text-text">{{ copy.emailTitle }}</h2>
-					<p class="mt-1 truncate text-secondary">{{ auth.user.email }}</p>
+					<p class="mt-1 truncate text-secondary">{{ auth.user?.email }}</p>
 				</div>
 				<Button variant="secondary" @click="emailDialogOpen = true">{{ copy.change }}</Button>
 			</div>
 
 			<div
-				v-if="auth.user.pending_email"
+				v-if="auth.user?.pending_email"
 				class="mt-5 rounded-control bg-warning-soft px-4 py-3.5 text-[14px] text-warning-text"
 				role="status"
 			>
-				<p class="font-semibold">{{ fill(copy.pendingTitle, { email: auth.user.pending_email }) }}</p>
-				<p class="mt-1">{{ fill(copy.pendingBody, { email: auth.user.email }) }}</p>
+				<p class="font-semibold">{{ fill(copy.pendingTitle, { email: auth.user?.pending_email }) }}</p>
+				<p class="mt-1">{{ fill(copy.pendingBody, { email: auth.user?.email }) }}</p>
 				<div class="mt-3 flex flex-wrap gap-5">
 					<button type="button" class="min-h-10 font-semibold underline-offset-2 hover:underline disabled:opacity-60" :disabled="resending" @click="resend">
 						{{ copy.resend }}

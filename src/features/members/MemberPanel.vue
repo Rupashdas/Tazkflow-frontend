@@ -36,7 +36,7 @@ const roleLabel = computed(() => (props.member.is_owner ? listCopy.owner : (prop
 const since = computed(() =>
 	fill(copy.since, {
 		status: props.member.is_active ? listCopy.active : listCopy.deactivated,
-		date: formatDate(props.member.joined_at, auth.user.preferences),
+		date: formatDate(props.member.joined_at, auth.user?.preferences),
 	}),
 )
 

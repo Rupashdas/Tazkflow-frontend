@@ -60,6 +60,11 @@ async function saveLabel() {
 	try {
 		const { data } = await api.patch(`/api/roles/${role.value.id}`, { label: label.value.trim() })
 		remember(data.data)
+		// Other screens carry a copy of the label: member rows, invitations, the switcher and General.
+		queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'members'] })
+		queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'invitations'] })
+		queryClient.invalidateQueries({ queryKey: ['workspaces'] })
+		queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug], exact: true })
 		toast(fill(copy.renamed, { label: data.data.label }))
 	} catch (e) {
 		if (endsSession(e)) return

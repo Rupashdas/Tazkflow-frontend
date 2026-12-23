@@ -25,13 +25,16 @@ const search = ref('')
 const { settled: searched, now: searchNow } = useDebounced(computed(() => search.value.trim()))
 
 const { data: candidates, isFetching } = useQuery({
-	queryKey: computed(() => ['workspace', props.workspace.slug, 'members', { candidates: searched.value }]),
+	// Not under 'members': that prefix holds pages, and its optimistic updates would choke on this plain list.
+	queryKey: computed(() => ['workspace', props.workspace.slug, 'member-candidates', { search: searched.value }]),
 	enabled: open,
+	// Nothing invalidates this key, so ask again on every opening: a member may have been removed meanwhile.
+	staleTime: 0,
 	queryFn: async () => {
 		const params = { per_page: 20, status: 'active', search: searched.value || undefined }
 		const { data } = await api.get('/api/members', { params })
 		// Ownership can only go to another active member.
-		return data.data.filter((member) => member.id !== auth.user.id)
+		return data.data.filter((member) => member.id !== auth.user?.id)
 	},
 })
 

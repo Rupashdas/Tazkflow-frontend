@@ -85,7 +85,7 @@ const { mutate: cancelInvitation, isPending: cancellingNow } = useMutation({
 const when = (invitation) =>
 	(invitation.status === 'expired' ? copy.expiredOn : copy.expires).replace(
 		'{date}',
-		formatDate(invitation.expires_at, auth.user.preferences),
+		formatDate(invitation.expires_at, auth.user?.preferences),
 	)
 </script>
 

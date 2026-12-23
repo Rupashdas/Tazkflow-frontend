@@ -25,7 +25,9 @@ async function retry() {
 
 	// The guard let this route through without an answer; run it again now
 	// that there is one, so a signed-out visitor still lands on sign in.
-	await router.replace({ path: router.currentRoute.value.fullPath, force: true })
+	// Passed apart: replace() ignores a query written into `path`, and links like reset-password need theirs.
+	const { path, query, hash } = router.currentRoute.value
+	await router.replace({ path, query, hash, force: true })
 }
 </script>
 
