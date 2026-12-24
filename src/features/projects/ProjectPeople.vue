@@ -60,7 +60,13 @@ function roleChoices(person) {
 // is already an owner has nothing to be given.
 const mayMakeOwner = (person) => editable.value && props.project.me.role === 'owner' && person.role !== 'owner'
 
-const refresh = () => queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'projects'] })
+// A task opened on its own is cached apart from its project, and losing a member
+// now clears their assignments, so that copy is out of date too.
+const refresh = () =>
+	Promise.all([
+		queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'projects'] }),
+		queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'tasks'] }),
+	])
 
 // The row whose role is being saved. Two quick changes on one person would
 // otherwise race, and the list would settle on whichever answer came back last.

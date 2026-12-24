@@ -17,6 +17,9 @@ export function useColumnActions(project) {
 		Promise.all([
 			queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'projects', project().id] }),
 			queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'tasks'] }),
+			// Re-meaning or deleting a column changes how many tasks count as done,
+			// which the Projects card shows. Its key ends in 'list', not in an id.
+			queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'projects', 'list'] }),
 		])
 
 	return {

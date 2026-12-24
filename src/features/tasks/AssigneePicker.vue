@@ -18,8 +18,14 @@ const copy = tasksCopy.assignees
 const current = computed(() => props.task.assignees.map((person) => person.id))
 const picked = ref([])
 
-// Viewers cannot work on tasks, so the API would refuse them.
-const choices = computed(() => props.people.filter((person) => person.role !== 'viewer' || current.value.includes(person.id)))
+// The API refuses a new assignee who is a viewer or is deactivated in the workspace.
+// Someone already on the task stays listed either way, so they can be taken off.
+const choices = computed(() => {
+	const offered = props.people.filter((person) => (person.is_active && person.role !== 'viewer') || current.value.includes(person.id))
+	// Someone on the task but no longer in the project at all: shown so they can be
+	// taken off. Built from the members alone, they would have no row to untick.
+	return [...offered, ...props.task.assignees.filter((person) => !props.people.some((member) => member.id === person.id))]
+})
 
 function onOpen(open) {
 	if (open) {

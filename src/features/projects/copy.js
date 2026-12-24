@@ -22,6 +22,9 @@ export const projectsCopy = {
 	},
 	card: {
 		due: 'Ends {date}',
+		progress: '{done} of {total} tasks done',
+		progressOne: '{done} of 1 task done',
+		noTasks: 'No tasks yet',
 		ongoing: 'Ongoing',
 		atRisk: 'Past its end date:',
 		noDescription: 'No description yet.',

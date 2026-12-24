@@ -11,7 +11,12 @@ export function useTaskActions() {
 	const workspace = useWorkspaceStore()
 
 	const refresh = (projectId) =>
-		queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'projects', projectId] })
+		Promise.all([
+			queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'projects', projectId] }),
+			// The card on Projects counts finished tasks, and its key ends in the string
+			// 'list', which no project id can match. Without this the bar lags behind.
+			queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'projects', 'list'] }),
+		])
 
 	function complain(error) {
 		if (endsSession(error)) return null

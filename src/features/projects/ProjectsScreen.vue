@@ -117,7 +117,7 @@ function clearSearch() {
 		</div>
 
 		<div v-if="projects.isPending.value" class="mt-6 grid gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
-			<div v-for="n in 6" :key="n" class="h-[190px] animate-pulse rounded-card bg-surface-subtle" />
+			<div v-for="n in 6" :key="n" class="h-[245px] animate-pulse rounded-card bg-surface-subtle" />
 		</div>
 
 		<div v-else-if="projects.isError.value" class="panel mt-6 rounded-card bg-surface p-8" role="alert">

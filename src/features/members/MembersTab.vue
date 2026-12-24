@@ -181,7 +181,14 @@ const { mutate: setAccess } = useMutation({
 		for (const [key, value] of context?.before ?? []) queryClient.setQueryData(key, value)
 		if (!endsSession(error)) toast(errorMessage(error, copy.toggleFailed), 'error')
 	},
-	onSettled: () => queryClient.invalidateQueries({ queryKey: membersKey() }),
+	// Whether someone is active decides who a task can be given to, and that answer
+	// travels with the project and with each task, not with this list.
+	onSettled: () =>
+		Promise.all([
+			queryClient.invalidateQueries({ queryKey: membersKey() }),
+			queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'projects'] }),
+			queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'tasks'] }),
+		]),
 })
 
 const { data: currentWorkspace } = useCurrentWorkspace()
@@ -237,6 +244,9 @@ const { mutate: remove, isPending: removingNow } = useMutation({
 	onSettled: () => {
 		queryClient.invalidateQueries({ queryKey: membersKey() })
 		queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'roles'] })
+		// Leaving the workspace now takes their task assignments with it.
+		queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'projects'] })
+		queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'tasks'] })
 	},
 })
 </script>

@@ -5,6 +5,7 @@ import { fill } from '@/lib/fill'
 import { formatDay } from '@/lib/intl'
 import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
 import AvatarStack from '@/ui/AvatarStack.vue'
+import ProgressBar from './ProgressBar.vue'
 import ProjectMark from './ProjectMark.vue'
 import StatusBadge from './StatusBadge.vue'
 import { isOngoing } from './labels'
@@ -33,6 +34,7 @@ const ongoing = computed(() => isOngoing(props.project))
 			</div>
 		</div>
 		<p class="mt-4 line-clamp-2 min-h-[42px] text-[14px] text-secondary">{{ project.description || copy.noDescription }}</p>
+		<ProgressBar :progress="project.progress" class="mt-4" />
 		<div class="mt-auto flex items-center justify-between gap-3 pt-4">
 			<AvatarStack :people="project.members" />
 			<span v-if="due" class="flex items-center gap-1.5 text-[13px]" :class="project.at_risk ? 'font-bold text-danger-text' : 'text-muted'">
