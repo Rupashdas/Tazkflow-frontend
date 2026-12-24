@@ -105,7 +105,7 @@ onBeforeUnmount(() => sortable?.destroy())
 			<h2 :id="`column-${column.id}`" class="truncate text-[15px] font-extrabold text-text">{{ column.name }}</h2>
 			<!-- Read out as "4 tasks": on its own the number could be a limit or a position. -->
 			<span class="text-[14px] text-muted" aria-hidden="true">{{ tasks.length }}</span>
-			<span class="sr-only">{{ fill(copy.count, { n: tasks.length }) }}</span>
+			<span class="sr-only">{{ tasks.length === 1 ? copy.countOne : fill(copy.count, { n: tasks.length }) }}</span>
 			<Menu
 				v-if="project.me.can_manage && !project.archived_at"
 				:label="fill(tasksCopy.column.menu, { name: column.name })"

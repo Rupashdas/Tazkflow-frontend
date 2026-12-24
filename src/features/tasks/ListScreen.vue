@@ -44,7 +44,7 @@ const toggle = (id) => (closed.value = closed.value.includes(id) ? closed.value.
 							<span :id="`list-column-${column.id}`" class="min-w-0 truncate font-extrabold text-text">{{ column.name }}</span>
 							<!-- Read out as "4 tasks": on its own the number could be a limit or a position. -->
 							<span class="text-[14px] text-muted" aria-hidden="true">{{ tasks.filter((task) => task.column_id === column.id).length }}</span>
-							<span class="sr-only">{{ fill(copy.count, { n: tasks.filter((task) => task.column_id === column.id).length }) }}</span>
+							<span class="sr-only">{{ tasks.filter((task) => task.column_id === column.id).length === 1 ? copy.countOne : fill(copy.count, { n: tasks.filter((task) => task.column_id === column.id).length }) }}</span>
 						</button>
 					</h2>
 					<div v-show="!closed.includes(column.id)" class="overflow-hidden rounded-b-card border-t border-divider">

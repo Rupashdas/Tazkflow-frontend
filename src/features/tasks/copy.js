@@ -5,6 +5,7 @@ export const tasksCopy = {
 		errorTitle: 'We could not load the tasks',
 		retry: 'Try again',
 		emptyColumn: 'No tasks here.',
+		countOne: '1 task',
 		count: '{n} tasks',
 		truncated: 'This project has too many tasks to show in full. The newest ones are not here, and the counts below are short.',
 		noMatch: 'No task matches these filters.',
