@@ -8,6 +8,7 @@ import { useProject } from '@/features/projects/queries'
 import AppRail from './AppRail.vue'
 import SettingsNav from './SettingsNav.vue'
 import CommandPalette from './CommandPalette.vue'
+import TaskPanel from '@/features/tasks/TaskPanel.vue'
 import { useNavGroups } from './useNavGroups'
 import { isSettingsPath } from './inSettings'
 import { layoutCopy } from './copy'
@@ -64,6 +65,7 @@ const crumbs = computed(() => {
 		return [{ label: copy.projects }, { label: name, to: `/${route.params.workspace}/projects/${route.params.project}` }]
 	}
 	if (route.name === 'projects') return [{ label: copy.projects }]
+	if (route.name === 'task') return [{ label: copy.projects, to: null }, { label: copy.task }]
 	return [{ label: copy.home }]
 })
 
@@ -198,5 +200,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 		</div>
 
 		<CommandPalette v-model:open="paletteOpen" />
+		<TaskPanel />
 	</div>
 </template>

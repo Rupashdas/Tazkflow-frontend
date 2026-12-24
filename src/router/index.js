@@ -100,6 +100,11 @@ export const router = createRouter({
 					component: () => import('@/features/projects/ProjectsScreen.vue'),
 				},
 				{
+					path: 'tasks/:task(\\d+)',
+					name: 'task',
+					component: () => import('@/features/tasks/TaskScreen.vue'),
+				},
+				{
 					path: 'projects/:project(\\d+)',
 					component: () => import('@/features/projects/ProjectLayout.vue'),
 					children: [

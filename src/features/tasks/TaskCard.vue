@@ -7,6 +7,7 @@ import Menu from '@/ui/Menu.vue'
 import DueDate from './DueDate.vue'
 import PriorityBadge from './PriorityBadge.vue'
 import { useTaskActions } from './useTaskActions'
+import { useTaskPanel } from './useTaskPanel'
 import { tasksCopy } from './copy'
 
 /** One task on the board. Flat at rest and lifting on hover, the way a project tile does, because it opens. */
@@ -16,6 +17,7 @@ const props = defineProps({
 })
 const copy = tasksCopy.card
 const { move } = useTaskActions()
+const { taskLink } = useTaskPanel()
 
 const moves = computed(() =>
 	props.project.columns.map((column) => ({
@@ -44,11 +46,14 @@ async function moveTo(column) {
 </script>
 
 <template>
-	<article class="panel rounded-control bg-surface p-3.5 transition-shadow hover:shadow-popover">
+	<article class="panel relative rounded-control bg-surface p-3.5 transition-shadow hover:shadow-popover">
 		<div class="flex items-start gap-1">
-			<h3 class="min-w-0 flex-1 text-[15px] leading-snug font-semibold break-words text-text">{{ task.title }}</h3>
+			<h3 class="min-w-0 flex-1 text-[15px] leading-snug font-semibold break-words text-text">
+				<!-- ::after covers the card, so the whole card opens the task. -->
+				<RouterLink :to="taskLink(task.id)" draggable="false" class="after:absolute after:inset-0 after:rounded-control">{{ task.title }}</RouterLink>
+			</h3>
 			<!-- Dragging needs a mouse or a finger; this does the same from the keyboard. -->
-			<Menu v-if="project.me.can_contribute" :label="fill(copy.moveLabel, { title: task.title })" :heading="copy.moveTo" :items="moves" :data-menu-for="task.id" class="-mt-1.5 -mr-1.5" />
+			<Menu v-if="project.me.can_contribute" :label="fill(copy.moveLabel, { title: task.title })" :heading="copy.moveTo" :items="moves" :data-menu-for="task.id" class="relative z-10 -mt-1.5 -mr-1.5" />
 		</div>
 		<div class="mt-3 flex min-h-7 items-center gap-2.5">
 			<PriorityBadge :priority="task.priority" />

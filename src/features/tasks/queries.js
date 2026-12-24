@@ -21,3 +21,17 @@ export function useTasks(projectId) {
 		},
 	})
 }
+
+export function useTask(id) {
+	const workspace = useWorkspaceStore()
+	const slug = computed(() => workspace.slug)
+
+	return useQuery({
+		queryKey: ['workspace', slug, 'tasks', id],
+		enabled: computed(() => slug.value !== null && Boolean(unref(id))),
+		queryFn: async () => {
+			const { data } = await api.get(`/api/tasks/${unref(id)}`)
+			return data.data
+		},
+	})
+}

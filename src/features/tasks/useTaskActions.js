@@ -60,8 +60,21 @@ export function useTaskActions() {
 			return complain(error)
 		} finally {
 			refresh(task.project_id)
+			queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'tasks', task.id] })
 		}
 	}
 
-	return { create, move }
+	async function update(task, changes) {
+		try {
+			const { data } = await api.patch(`/api/tasks/${task.id}`, changes)
+			return data.data
+		} catch (error) {
+			return complain(error)
+		} finally {
+			refresh(task.project_id)
+			queryClient.invalidateQueries({ queryKey: ['workspace', workspace.slug, 'tasks', task.id] })
+		}
+	}
+
+	return { create, move, update }
 }
