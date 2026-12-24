@@ -103,7 +103,12 @@ export const router = createRouter({
 					path: 'projects/:project(\\d+)',
 					component: () => import('@/features/projects/ProjectLayout.vue'),
 					children: [
-						{ path: '', name: 'project', redirect: (to) => ({ name: 'project-overview', params: to.params }) },
+						{ path: '', name: 'project', redirect: (to) => ({ name: 'project-board', params: to.params }) },
+						{
+							path: 'board',
+							name: 'project-board',
+							component: () => import('@/features/tasks/BoardScreen.vue'),
+						},
 						{
 							path: 'overview',
 							name: 'project-overview',
