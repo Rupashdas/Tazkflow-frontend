@@ -1,11 +1,16 @@
 <script setup>
+import { ref } from 'vue'
+import { Plus } from 'lucide-vue-next'
 import BoardColumn from './BoardColumn.vue'
+import ColumnDialog from './ColumnDialog.vue'
 import TasksFrame from './TasksFrame.vue'
 import { useTaskActions } from './useTaskActions'
+import { tasksCopy } from './copy'
 
 /** The project's board: one column per board column, every task of the project in it. */
 defineProps({ project: { type: Object, required: true } })
 const { move } = useTaskActions()
+const addOpen = ref(false)
 
 function drop(tasks, { taskId, columnId, afterId }) {
 	const inColumn = tasks.filter((task) => task.column_id === columnId)
@@ -34,6 +39,16 @@ function drop(tasks, { taskId, columnId, afterId }) {
 				:tasks="tasks.filter((task) => task.column_id === column.id)"
 				@drop="(landing) => drop(tasks, landing)"
 			/>
+			<button
+				v-if="project.me.can_manage && !project.archived_at"
+				type="button"
+				class="flex h-[60px] w-[200px] shrink-0 snap-start items-center justify-center gap-2 rounded-card border-2 border-dashed border-border-strong text-[14px] font-bold text-secondary hover:text-text"
+				@click="addOpen = true"
+			>
+				<Plus class="size-4" aria-hidden="true" />
+				{{ tasksCopy.column.addTitle }}
+			</button>
 		</div>
+		<ColumnDialog v-model:open="addOpen" :project="project" />
 	</TasksFrame>
 </template>

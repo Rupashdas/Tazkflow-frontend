@@ -1,10 +1,16 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import Sortable from 'sortablejs'
+import { ArrowLeft, ArrowRight, Pencil, Trash2 } from 'lucide-vue-next'
 import { fill } from '@/lib/fill'
 import { TONES } from '@/lib/tones'
+import Menu from '@/ui/Menu.vue'
 import AddTask from './AddTask.vue'
 import TaskCard from './TaskCard.vue'
+import ColumnDialog from './ColumnDialog.vue'
+import DeleteColumnDialog from './DeleteColumnDialog.vue'
+import { useTasks } from './queries'
+import { useColumnActions } from './useColumnActions'
 import { tasksCopy } from './copy'
 
 /**
@@ -20,6 +26,34 @@ const props = defineProps({
 })
 const emit = defineEmits(['drop'])
 const copy = tasksCopy.board
+
+const editOpen = ref(false)
+const deleteOpen = ref(false)
+const { shift } = useColumnActions(() => props.project)
+
+// The cards shown may be filtered; deleting is about every task in the column.
+const canManage = computed(() => props.project.me.can_manage && !props.project.archived_at)
+const { data: everyTask } = useTasks(computed(() => props.project.id), {}, canManage)
+const total = computed(() => (everyTask.value?.data ?? props.tasks).filter((task) => task.column_id === props.column.id).length)
+
+const menu = computed(() => {
+	const words = tasksCopy.column
+	const at = props.project.columns.findIndex((column) => column.id === props.column.id)
+	return [
+		{ label: words.edit, icon: Pencil, run: () => (editOpen.value = true) },
+		...(at > 0 ? [{ label: words.left, icon: ArrowLeft, run: () => moveColumn(-1) }] : []),
+		...(at < props.project.columns.length - 1 ? [{ label: words.right, icon: ArrowRight, run: () => moveColumn(1) }] : []),
+		...(props.project.columns.length > 1 ? [{ label: words.delete, icon: Trash2, danger: true, run: () => (deleteOpen.value = true) }] : []),
+	]
+})
+
+// The column is redrawn in its new place and the focus on its menu button is lost, so it is handed back.
+async function moveColumn(step) {
+	const { id } = props.column
+	await shift(props.column, step)
+	await nextTick()
+	document.querySelector(`[data-column-menu="${id}"]`)?.focus()
+}
 
 const list = ref(null)
 let sortable = null
@@ -67,12 +101,21 @@ onBeforeUnmount(() => sortable?.destroy())
 	<section :aria-labelledby="`column-${column.id}`" class="flex w-[280px] shrink-0 snap-start flex-col">
 		<!-- px-3.5 matches a card's own padding, so the header reads off the same left edge as the titles. -->
 		<header class="flex h-10 items-center gap-2.5 px-3.5">
-			<span class="size-2.5 rounded-full" :class="TONES[column.color].solid" aria-hidden="true" />
+			<span class="size-2.5 shrink-0 rounded-full" :class="TONES[column.color].solid" aria-hidden="true" />
 			<h2 :id="`column-${column.id}`" class="truncate text-[15px] font-extrabold text-text">{{ column.name }}</h2>
 			<!-- Read out as "4 tasks": on its own the number could be a limit or a position. -->
 			<span class="text-[14px] text-muted" aria-hidden="true">{{ tasks.length }}</span>
 			<span class="sr-only">{{ fill(copy.count, { n: tasks.length }) }}</span>
+			<Menu
+				v-if="project.me.can_manage && !project.archived_at"
+				:label="fill(tasksCopy.column.menu, { name: column.name })"
+				:items="menu"
+				:data-column-menu="column.id"
+				class="-mr-1.5 ml-auto"
+			/>
 		</header>
+		<ColumnDialog v-model:open="editOpen" :project="project" :column="column" />
+		<DeleteColumnDialog v-model:open="deleteOpen" :project="project" :column="column" :count="total" />
 		<ul ref="list" :data-column="column.id" class="flex min-h-2 flex-col gap-2">
 			<li v-for="task in tasks" :key="task.id" :data-task="task.id"><TaskCard :task="task" :project="project" /></li>
 		</ul>

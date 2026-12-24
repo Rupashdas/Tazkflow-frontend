@@ -9,13 +9,15 @@ import { useWorkspaceStore } from '@/stores/useWorkspaceStore'
  * ceiling, and `meta.truncated` is how the screen knows it is showing less than the whole.
  * The filters end the key and go to the API, so each set of them has an answer of its own.
  */
-export function useTasks(projectId, filters) {
+export function useTasks(projectId, filters, when = null) {
 	const workspace = useWorkspaceStore()
 	const slug = computed(() => workspace.slug)
 
 	return useQuery({
 		queryKey: ['workspace', slug, 'projects', projectId, 'tasks', filters],
-		enabled: computed(() => slug.value !== null),
+		// `when` is for a second caller that wants the same board for its own reason and
+		// only sometimes: the one the screen shows always asks, and passes nothing.
+		enabled: computed(() => slug.value !== null && (when === null || unref(when))),
 		// The last answer stays up while a new filter loads, so the board does not blank.
 		placeholderData: keepPreviousData,
 		queryFn: async () => {

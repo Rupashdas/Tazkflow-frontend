@@ -14,11 +14,11 @@ defineProps({
 	label: { type: String, required: true }, // names the button for screen readers
 	heading: { type: String, default: '' },
 	/**
-	 * [{ label, checked?, run }]. A checked item is the one you are already on, so
+	 * [{ label, checked?, icon?, danger?, run }]. A checked item is the one you are already on, so
 	 * it is offered as unavailable rather than left to be chosen: choosing it would
 	 * do nothing, and a menu that closes having done nothing reads as broken.
 	 */
-	items: { type: Array, required: true },
+	items: { type: Array, required: true }, // and icon? (a component), danger? (true)
 })
 </script>
 
@@ -45,9 +45,11 @@ defineProps({
 					v-for="item in items"
 					:key="item.label"
 					:disabled="item.checked"
-					class="flex cursor-pointer items-center gap-2.5 rounded-nav px-3 py-2 text-[15px] font-semibold text-text outline-none data-disabled:cursor-default data-highlighted:bg-surface-subtle"
+					class="flex cursor-pointer items-center gap-2.5 rounded-nav px-3 py-2 text-[15px] font-semibold outline-none data-disabled:cursor-default"
+					:class="item.danger ? 'text-danger-text data-highlighted:bg-danger-soft' : 'text-text data-highlighted:bg-surface-subtle'"
 					@select="item.run()"
 				>
+					<component :is="item.icon" v-if="item.icon" class="size-[18px] opacity-75" aria-hidden="true" />
 					<span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
 					<Check v-if="item.checked" class="size-4 text-accent-soft-text" aria-hidden="true" />
 				</DropdownMenuItem>

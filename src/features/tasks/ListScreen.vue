@@ -39,9 +39,9 @@ const toggle = (id) => (closed.value = closed.value.includes(id) ? closed.value.
 							class="flex h-12 w-full items-center gap-2.5 px-5 text-left"
 							@click="toggle(column.id)"
 						>
-							<ChevronDown class="size-4 text-muted transition-transform" :class="closed.includes(column.id) ? '-rotate-90' : ''" aria-hidden="true" />
-							<span class="size-2.5 rounded-full" :class="TONES[column.color].solid" aria-hidden="true" />
-							<span :id="`list-column-${column.id}`" class="font-extrabold text-text">{{ column.name }}</span>
+							<ChevronDown class="size-4 shrink-0 text-muted transition-transform" :class="closed.includes(column.id) ? '-rotate-90' : ''" aria-hidden="true" />
+							<span class="size-2.5 shrink-0 rounded-full" :class="TONES[column.color].solid" aria-hidden="true" />
+							<span :id="`list-column-${column.id}`" class="min-w-0 truncate font-extrabold text-text">{{ column.name }}</span>
 							<!-- Read out as "4 tasks": on its own the number could be a limit or a position. -->
 							<span class="text-[14px] text-muted" aria-hidden="true">{{ tasks.filter((task) => task.column_id === column.id).length }}</span>
 							<span class="sr-only">{{ fill(copy.count, { n: tasks.filter((task) => task.column_id === column.id).length }) }}</span>
