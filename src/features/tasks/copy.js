@@ -6,7 +6,7 @@ export const tasksCopy = {
 		retry: 'Try again',
 		emptyColumn: 'No tasks here.',
 		count: '{n} tasks',
-		truncated: 'This board is too big to show in full. The newest tasks are not on it, and the counts below are short.',
+		truncated: 'This project has too many tasks to show in full. The newest ones are not here, and the counts below are short.',
 	},
 	add: {
 		open: 'Add a task',

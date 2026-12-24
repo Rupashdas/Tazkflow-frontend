@@ -115,6 +115,11 @@ export const router = createRouter({
 							component: () => import('@/features/tasks/BoardScreen.vue'),
 						},
 						{
+							path: 'list',
+							name: 'project-list',
+							component: () => import('@/features/tasks/ListScreen.vue'),
+						},
+						{
 							path: 'overview',
 							name: 'project-overview',
 							component: () => import('@/features/projects/OverviewScreen.vue'),

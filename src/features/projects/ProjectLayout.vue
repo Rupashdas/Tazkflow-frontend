@@ -18,6 +18,7 @@ const { data: project, isPending, isError, error, refetch } = useProject(compute
 const missing = computed(() => error.value?.response?.status === 404)
 const tabs = computed(() => [
 	{ name: 'project-board', label: copy.tabs.board },
+	{ name: 'project-list', label: copy.tabs.list },
 	{ name: 'project-overview', label: copy.tabs.overview },
 	...(project.value?.me.can_manage ? [{ name: 'project-settings', label: copy.tabs.settings }] : []),
 ])

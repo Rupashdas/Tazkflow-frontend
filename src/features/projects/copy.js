@@ -42,7 +42,7 @@ export const projectsCopy = {
 	},
 	layout: {
 		tabsLabel: 'Project pages',
-		tabs: { board: 'Board', overview: 'Overview', settings: 'Settings' },
+		tabs: { board: 'Board', list: 'List', overview: 'Overview', settings: 'Settings' },
 		archived: 'This project is archived. You can read it, but nothing in it can change.',
 		missingTitle: 'We could not find that project',
 		missingBody: 'It may have been deleted, or you are not in it.',
