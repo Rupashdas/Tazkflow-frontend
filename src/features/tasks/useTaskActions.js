@@ -76,5 +76,28 @@ export function useTaskActions() {
 		}
 	}
 
-	return { create, move, update }
+	async function remove(task) {
+		try {
+			await api.delete(`/api/tasks/${task.id}`)
+			refresh(task.project_id)
+			// Thrown away, not just marked old: the task is gone, so the next visit to its
+			// link must ask the server rather than show the copy kept here as if it were still there.
+			queryClient.removeQueries({ queryKey: ['workspace', workspace.slug, 'tasks', task.id] })
+			toast(copy.deleted)
+			return task
+		} catch (error) {
+			// A refusal usually means this board is out of date: someone else has already
+			// deleted it, or the project was archived under us. Asking again settles it.
+			refresh(task.project_id)
+			// Laravel answers a task it cannot find with a bare “Not Found”, which tells
+			// the person nothing. Here that answer has one plain meaning worth saying.
+			if (error.response?.status === 404) {
+				toast(copy.alreadyGone, 'error')
+				return null
+			}
+			return complain(error)
+		}
+	}
+
+	return { create, move, update, remove }
 }

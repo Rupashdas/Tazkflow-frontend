@@ -1,5 +1,7 @@
 <script setup>
 import { computed, nextTick, ref, useId, watch } from 'vue'
+import { Trash2 } from 'lucide-vue-next'
+import ConfirmDialog from '@/ui/ConfirmDialog.vue'
 import SelectField from '@/ui/SelectField.vue'
 import { formatDate } from '@/lib/intl'
 import { fill } from '@/lib/fill'
@@ -19,7 +21,20 @@ const dueId = useId()
 
 const { data: task, isPending, isError, error, refetch } = useTask(computed(() => props.taskId))
 const { data: project, isError: projectFailed } = useProject(computed(() => task.value?.project_id))
-const { move, update } = useTaskActions()
+const { move, remove, update } = useTaskActions()
+
+const emit = defineEmits(['gone'])
+const confirmOpen = ref(false)
+const deleting = ref(false)
+
+async function confirmDelete() {
+	deleting.value = true
+	const gone = await remove(task.value)
+	deleting.value = false
+	if (!gone) return
+	confirmOpen.value = false
+	emit('gone')
+}
 
 const missing = computed(() => error.value?.response?.status === 404)
 // The project says who may edit and what the columns are, and it can only be asked
@@ -145,5 +160,25 @@ async function saveTitle() {
 		<p class="mt-8 border-t border-divider pt-4 text-[13px] text-muted">
 			{{ fill(copy.created, { name: task.created_by?.name ?? copy.someone, date: formatDate(task.created_at, auth.user.preferences) }) }}
 		</p>
+
+		<button
+			v-if="editable"
+			type="button"
+			class="mt-3 -ml-2 inline-flex h-10 items-center gap-2 rounded-nav px-2 text-[14px] font-bold text-danger-text hover:bg-danger-soft"
+			@click="confirmOpen = true"
+		>
+			<Trash2 class="size-4" aria-hidden="true" />
+			{{ copy.delete }}
+		</button>
+		<ConfirmDialog
+			v-model:open="confirmOpen"
+			:title="copy.deleteTitle"
+			:body="fill(copy.deleteBody, { title: task.title })"
+			:confirm-label="copy.delete"
+			:cancel-label="copy.cancel"
+			:close-label="copy.cancel"
+			:loading="deleting"
+			@confirm="confirmDelete"
+		/>
 	</div>
 </template>

@@ -12,6 +12,18 @@ const copy = tasksCopy.panel
 const workspace = useWorkspaceStore()
 const { taskId, closeTask } = useTaskPanel()
 const open = computed({ get: () => taskId.value !== null, set: (value) => !value && closeTask() })
+
+/**
+ * Closing by hand hands focus back to the card that opened the panel. A deleted task
+ * has no card left, so focus would land on <body> and the next Tab would restart at
+ * the skip link. AppLayout moves focus to the page's own landmark when a page is
+ * replaced under it; only the query changes here, so the panel says it itself. The
+ * timeout lets the closing dialog give focus up first.
+ */
+function taskGone() {
+	closeTask()
+	setTimeout(() => document.getElementById('main')?.focus({ preventScroll: true }))
+}
 const iconClass = 'flex size-10 items-center justify-center rounded-nav text-secondary hover:bg-surface-subtle hover:text-text'
 </script>
 
@@ -31,7 +43,7 @@ const iconClass = 'flex size-10 items-center justify-center rounded-nav text-sec
 					<DialogClose :aria-label="copy.close" :class="iconClass"><X class="size-5" aria-hidden="true" /></DialogClose>
 				</div>
 				<div class="min-h-0 flex-1 overflow-y-auto p-6 max-md:p-5">
-					<TaskDetail v-if="taskId" :key="taskId" :task-id="taskId" />
+					<TaskDetail v-if="taskId" :key="taskId" :task-id="taskId" @gone="taskGone" />
 				</div>
 			</DialogContent>
 		</DialogPortal>

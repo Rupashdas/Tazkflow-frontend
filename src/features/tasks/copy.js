@@ -20,6 +20,8 @@ export const tasksCopy = {
 	},
 	actions: {
 		failed: 'That did not work. Please try again.',
+		deleted: 'Task deleted',
+		alreadyGone: 'Someone has already deleted that task.',
 	},
 	panel: {
 		title: 'Task',
@@ -34,6 +36,10 @@ export const tasksCopy = {
 		due: 'Due date',
 		priority: 'Priority',
 		created: 'Created by {name} on {date}',
+		delete: 'Delete task',
+		deleteTitle: 'Delete this task?',
+		deleteBody: '“{title}” disappears for everyone in the project.',
+		cancel: 'Cancel',
 		someone: 'someone who left',
 		missingTitle: 'We could not find that task',
 		missingBody: 'It may have been deleted, or you are not in its project.',
