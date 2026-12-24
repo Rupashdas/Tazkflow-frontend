@@ -1,15 +1,20 @@
 <script setup>
 import { computed } from 'vue'
+import FilterBar from './FilterBar.vue'
 import { useTasks } from './queries'
+import { useTaskFilters } from './useTaskFilters'
 import { tasksCopy } from './copy'
 
-/** What the board and the list share: loading, failing, and the tasks. The slot gets { tasks }. */
+/** What the board and the list share: the filters, loading, failing, and the tasks. The slot gets { tasks }. */
 const props = defineProps({ project: { type: Object, required: true } })
 const copy = tasksCopy.board
-const { data: board, isPending, isError, refetch } = useTasks(computed(() => props.project.id))
+const { filters, active } = useTaskFilters()
+const { data: board, isPending, isError, refetch } = useTasks(computed(() => props.project.id), filters)
 </script>
 
 <template>
+	<FilterBar :project="project" />
+
 	<!-- Waiting is the one thing the two screens cannot share: a board grows sideways and a list downwards. -->
 	<slot v-if="isPending" name="loading">
 		<div class="flex gap-4 overflow-hidden">
@@ -27,6 +32,7 @@ const { data: board, isPending, isError, refetch } = useTasks(computed(() => pro
 	<template v-else>
 		<!-- A board with a ceiling has to admit it: a short board that looks whole is worse than a warning. -->
 		<p v-if="board.meta.truncated" class="mb-4 text-[14px] text-muted" role="status">{{ copy.truncated }}</p>
+		<p v-if="active && board.data.length === 0" class="mb-4 text-secondary" role="status">{{ copy.noMatch }}</p>
 		<slot :tasks="board.data" />
 	</template>
 </template>

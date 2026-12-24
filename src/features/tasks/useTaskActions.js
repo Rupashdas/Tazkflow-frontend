@@ -39,6 +39,10 @@ export function useTaskActions() {
 		// the board would lose the truncation warning until the next fetch.
 		queryClient.setQueriesData({ queryKey }, (board) => {
 			if (!board) return board
+			// One board is cached per filter combination, and this writes to all of them.
+			// A board that never held this card must not gain it: that board is answering
+			// a different question, and the card may well be no answer to it.
+			if (!board.data.some((other) => other.id === task.id)) return board
 			// splice, not toSpliced: that one wants Chrome 110 and Safari 16.4, above
 			// what this app is built for, and Vite rewrites syntax but adds no methods.
 			// filter has already made the copy, so this mutates nothing that is cached.

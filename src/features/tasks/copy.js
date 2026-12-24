@@ -7,6 +7,18 @@ export const tasksCopy = {
 		emptyColumn: 'No tasks here.',
 		count: '{n} tasks',
 		truncated: 'This project has too many tasks to show in full. The newest ones are not here, and the counts below are short.',
+		noMatch: 'No task matches these filters.',
+	},
+	filters: {
+		search: 'Search tasks',
+		assignee: 'Filter by person',
+		anyone: 'Anyone',
+		me: 'Me',
+		noOne: 'No one',
+		priority: 'Filter by priority',
+		anyPriority: 'Any priority',
+		overdue: 'Overdue',
+		clear: 'Clear',
 	},
 	add: {
 		open: 'Add a task',
