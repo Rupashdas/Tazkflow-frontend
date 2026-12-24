@@ -2,12 +2,24 @@
 import { computed } from 'vue'
 import BoardColumn from './BoardColumn.vue'
 import { useTasks } from './queries'
+import { useTaskActions } from './useTaskActions'
 import { tasksCopy } from './copy'
 
 /** The project's board: one column per board column, every task of the project in it. */
 const props = defineProps({ project: { type: Object, required: true } })
 const copy = tasksCopy.board
 const { data: board, isPending, isError, refetch } = useTasks(computed(() => props.project.id))
+const { move } = useTaskActions()
+
+function drop({ taskId, columnId, afterId }) {
+	const inColumn = board.value.data.filter((task) => task.column_id === columnId)
+	const before = inColumn[inColumn.findIndex((task) => task.id === taskId) - 1]?.id ?? null
+	const task = board.value.data.find((other) => other.id === taskId)
+
+	// Put down where it was picked up: nothing to save.
+	if (task.column_id === columnId && before === afterId) return
+	move(task, columnId, afterId)
+}
 </script>
 
 <template>
@@ -37,6 +49,7 @@ const { data: board, isPending, isError, refetch } = useTasks(computed(() => pro
 				:column="column"
 				:project="project"
 				:tasks="board.data.filter((task) => task.column_id === column.id)"
+				@drop="drop"
 			/>
 		</div>
 	</template>

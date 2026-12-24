@@ -13,6 +13,11 @@ export const tasksCopy = {
 		label: 'Add a task to {column}',
 		placeholder: 'What needs doing?',
 	},
+	card: {
+		moveLabel: 'Move “{title}”',
+		moveTo: 'Move to',
+		moved: 'Moved “{title}” to {column}.',
+	},
 	actions: {
 		failed: 'That did not work. Please try again.',
 	},
